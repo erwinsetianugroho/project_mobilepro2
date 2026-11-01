@@ -1,0 +1,708 @@
+import 'package:flutter/material.dart';
+import 'package:ubsi_sport/core/theme/app_theme.dart';
+import 'package:ubsi_sport/models/event_model.dart';
+import 'package:ubsi_sport/services/event_service.dart';
+import 'package:ubsi_sport/widgets/event_cover.dart';
+
+class EventFormScreen extends StatefulWidget {
+  final EventModel? event;
+
+  const EventFormScreen({super.key, this.event});
+
+  @override
+  State<EventFormScreen> createState() => _EventFormScreenState();
+}
+
+class _EventFormScreenState extends State<EventFormScreen> {
+  final _formKey = GlobalKey<FormState>();
+  final _eventService = EventService();
+
+  final _titleController = TextEditingController();
+  final _locationController = TextEditingController();
+  final _descriptionController = TextEditingController();
+  final _posterUrlController = TextEditingController();
+  final _registrationUrlController = TextEditingController();
+
+  String _category = 'turnamen';
+  final Set<String> _selectedSports = {};
+  DateTime _eventDate = DateTime.now();
+  TimeOfDay? _startTime;
+  TimeOfDay? _endTime;
+  bool _isPublished = true;
+  bool _isLoading = false;
+
+  bool get _isEdit => widget.event != null;
+
+  static const _sportKeys = ['futsal', 'badminton', 'basket', 'voli', 'padel'];
+  static const _sportLabels = ['Futsal', 'Badminton', 'Basket', 'Voli', 'Padel'];
+
+  static const _days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+  static const _months = [
+    'Januari',
+    'Februari',
+    'Maret',
+    'April',
+    'Mei',
+    'Juni',
+    'Juli',
+    'Agustus',
+    'September',
+    'Oktober',
+    'November',
+    'Desember',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    final event = widget.event;
+
+    if (event != null) {
+      _titleController.text = event.title;
+      _locationController.text = event.location;
+      _descriptionController.text = event.description ?? '';
+      _posterUrlController.text = event.posterUrl ?? '';
+      _registrationUrlController.text = event.registrationUrl ?? '';
+      _category = event.category;
+      _selectedSports.addAll(event.sportTypes);
+      _eventDate = event.eventDate;
+      _startTime = _parseTime(event.startTime);
+      _endTime = _parseTime(event.endTime);
+      _isPublished = event.isPublished;
+    } else {
+      _locationController.text = 'UBSI Tegal';
+    }
+
+    for (final controller in [
+      _titleController,
+      _locationController,
+      _descriptionController,
+      _posterUrlController,
+      _registrationUrlController,
+    ]) {
+      controller.addListener(_onFormChanged);
+    }
+  }
+
+  @override
+  void dispose() {
+    _titleController.dispose();
+    _locationController.dispose();
+    _descriptionController.dispose();
+    _posterUrlController.dispose();
+    _registrationUrlController.dispose();
+    super.dispose();
+  }
+
+  void _onFormChanged() {
+    if (mounted) setState(() {});
+  }
+
+  TimeOfDay? _parseTime(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return null;
+    final parts = raw.split(':');
+    if (parts.length < 2) return null;
+    final hour = int.tryParse(parts[0]);
+    final minute = int.tryParse(parts[1]);
+    if (hour == null || minute == null) return null;
+    return TimeOfDay(hour: hour, minute: minute);
+  }
+
+  String? _formatTime(TimeOfDay? time) {
+    if (time == null) return null;
+    final hour = time.hour.toString().padLeft(2, '0');
+    final minute = time.minute.toString().padLeft(2, '0');
+    return '$hour:$minute';
+  }
+
+  String _formatDate(DateTime date) {
+    return '${_days[date.weekday - 1]}, ${date.day} ${_months[date.month - 1]} ${date.year}';
+  }
+
+  EventModel get _previewEvent {
+    final posterUrl = _posterUrlController.text.trim();
+    final registrationUrl = _registrationUrlController.text.trim();
+    final location = _locationController.text.trim();
+
+    return EventModel(
+      id: widget.event?.id ?? 'preview',
+      title: _titleController.text.trim().isEmpty ? 'Judul Kegiatan' : _titleController.text.trim(),
+      category: _category,
+      sportTypes: _selectedSports.toList(),
+      eventDate: _eventDate,
+      startTime: _formatTime(_startTime),
+      endTime: _formatTime(_endTime),
+      location: location.isEmpty ? 'UBSI Tegal' : location,
+      description: _descriptionController.text.trim(),
+      posterUrl: posterUrl.isEmpty ? null : posterUrl,
+      registrationUrl: registrationUrl.isEmpty ? null : registrationUrl,
+      isPublished: _isPublished,
+    );
+  }
+
+  Future<void> _pickDate() async {
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: _eventDate,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(DateTime.now().year + 5, 12, 31),
+      helpText: 'Pilih tanggal kegiatan',
+    );
+    if (picked != null) setState(() => _eventDate = picked);
+  }
+
+  Future<void> _pickTime({required bool start}) async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: (start ? _startTime : _endTime) ?? TimeOfDay.now(),
+      helpText: start ? 'Pilih jam mulai' : 'Pilih jam selesai',
+    );
+    if (picked == null) return;
+    setState(() {
+      if (start) {
+        _startTime = picked;
+      } else {
+        _endTime = picked;
+      }
+    });
+  }
+
+  Future<void> _submit() async {
+    if (!_formKey.currentState!.validate()) return;
+
+    if (_startTime != null && _endTime != null) {
+      final startMinutes = _startTime!.hour * 60 + _startTime!.minute;
+      final endMinutes = _endTime!.hour * 60 + _endTime!.minute;
+      if (endMinutes <= startMinutes) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Jam selesai harus lebih besar dari jam mulai.'),
+            backgroundColor: AppTheme.statusDanger,
+          ),
+        );
+        return;
+      }
+    }
+
+    setState(() => _isLoading = true);
+    try {
+      final title = _titleController.text.trim();
+      final location = _locationController.text.trim();
+      final description = _descriptionController.text.trim();
+      final posterUrl = _posterUrlController.text.trim();
+      final registrationUrl = _registrationUrlController.text.trim();
+
+      if (_isEdit) {
+        await _eventService.updateEvent(
+          id: widget.event!.id,
+          title: title,
+          category: _category,
+          sportTypes: _selectedSports.toList(),
+          eventDate: _eventDate,
+          startTime: _formatTime(_startTime),
+          endTime: _formatTime(_endTime),
+          location: location,
+          description: description.isEmpty ? null : description,
+          posterUrl: posterUrl.isEmpty ? null : posterUrl,
+          registrationUrl: registrationUrl.isEmpty ? null : registrationUrl,
+          isPublished: _isPublished,
+        );
+      } else {
+        await _eventService.createEvent(
+          title: title,
+          category: _category,
+          sportTypes: _selectedSports.toList(),
+          eventDate: _eventDate,
+          startTime: _formatTime(_startTime),
+          endTime: _formatTime(_endTime),
+          location: location,
+          description: description.isEmpty ? null : description,
+          posterUrl: posterUrl.isEmpty ? null : posterUrl,
+          registrationUrl: registrationUrl.isEmpty ? null : registrationUrl,
+          isPublished: _isPublished,
+        );
+      }
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_isEdit ? 'Kegiatan berhasil diperbarui' : 'Kegiatan berhasil ditambahkan'),
+          backgroundColor: AppTheme.statusSuccess,
+        ),
+      );
+      Navigator.pop(context, true);
+    } catch (e) {
+      if (!mounted) return;
+      final raw = e.toString();
+      String message = 'Gagal menyimpan kegiatan: $raw';
+      if (raw.contains('row-level security')) {
+        message = 'Akses ditolak. Pastikan policy RLS tabel events mengizinkan admin untuk insert/update.';
+      } else if (raw.contains('events_category_check')) {
+        message = 'Kategori tidak valid. Jalankan ulang SQL tabel events terbaru di Supabase.';
+      }
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(message),
+          backgroundColor: AppTheme.statusDanger,
+          duration: const Duration(seconds: 5),
+        ),
+      );
+    } finally {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  InputDecoration _inputDecoration({String? hint}) {
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+      filled: true,
+      fillColor: const Color(0xFFF4F7FC),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppTheme.primaryBlue, width: 1.4),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppTheme.statusDanger),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppTheme.statusDanger, width: 1.4),
+      ),
+    );
+  }
+
+  Widget _labeled(String label, Widget child) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textDark),
+        ),
+        const SizedBox(height: 6),
+        child,
+      ],
+    );
+  }
+
+  Widget _section(String title, IconData icon, List<Widget> children) {
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const Color(0xFFE2E8F0)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0F172A).withOpacity(0.06),
+            blurRadius: 20,
+            offset: const Offset(0, 10),
+          ),
+          BoxShadow(
+            color: const Color(0xFF0D6EFD).withOpacity(0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFFF4F8FF), Color(0xFFF8FAFC)],
+                  begin: Alignment.centerLeft,
+                  end: Alignment.centerRight,
+                ),
+                border: Border(bottom: BorderSide(color: Color(0xFFEDF2F7))),
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(7),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF0D6EFD).withOpacity(0.10),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(icon, size: 16, color: AppTheme.primaryBlue),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w800,
+                      color: AppTheme.textDark,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: children,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCategorySelector() {
+    return Row(
+      children: [
+        _buildChoiceChip(
+          label: 'Turnamen',
+          selected: _category == 'turnamen',
+          onTap: () => setState(() => _category = 'turnamen'),
+        ),
+        const SizedBox(width: 8),
+        _buildChoiceChip(
+          label: 'Kegiatan',
+          selected: _category == 'kegiatan',
+          onTap: () => setState(() => _category = 'kegiatan'),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSportSelector() {
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: List.generate(_sportKeys.length, (index) {
+        final key = _sportKeys[index];
+        final selected = _selectedSports.contains(key);
+        return _buildChoiceChip(
+          label: _sportLabels[index],
+          selected: selected,
+          onTap: () {
+            setState(() {
+              if (selected) {
+                _selectedSports.remove(key);
+              } else {
+                _selectedSports.add(key);
+              }
+            });
+          },
+        );
+      }),
+    );
+  }
+
+  Widget _buildChoiceChip({
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) {
+    return GestureDetector(
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+        decoration: BoxDecoration(
+          color: selected ? AppTheme.primaryBlue : const Color(0xFFF4F7FC),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: selected ? AppTheme.primaryBlue : const Color(0xFFE2E8F0),
+          ),
+        ),
+        child: Text(
+          label,
+          style: TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: selected ? Colors.white : AppTheme.textDark,
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildDateField() {
+    return InkWell(
+      onTap: _pickDate,
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF4F7FC),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.calendar_today_outlined, size: 17, color: AppTheme.primaryBlue),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                _formatDate(_eventDate),
+                style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
+              ),
+            ),
+            const Icon(Icons.arrow_drop_down_rounded, color: AppTheme.textMuted),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildTimeField({required bool start}) {
+    final time = start ? _startTime : _endTime;
+    return InkWell(
+      onTap: () => _pickTime(start: start),
+      borderRadius: BorderRadius.circular(14),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF4F7FC),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: const Color(0xFFE2E8F0)),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.access_time_rounded, size: 17, color: AppTheme.primaryBlue),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                time == null ? 'Pilih jam' : _formatTime(time)!,
+                style: TextStyle(
+                  fontSize: 13,
+                  color: time == null ? const Color(0xFF94A3B8) : AppTheme.textDark,
+                ),
+              ),
+            ),
+            if (time != null)
+              GestureDetector(
+                onTap: () {
+                  setState(() {
+                    if (start) {
+                      _startTime = null;
+                    } else {
+                      _endTime = null;
+                    }
+                  });
+                },
+                child: const Icon(Icons.close_rounded, size: 16, color: AppTheme.textMuted),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSwitchTile({
+    required String title,
+    required String subtitle,
+    required bool value,
+    required ValueChanged<bool> onChanged,
+  }) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF4F7FC),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textDark),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: const TextStyle(fontSize: 10, color: AppTheme.textMuted),
+                ),
+              ],
+            ),
+          ),
+          Switch.adaptive(
+            value: value,
+            onChanged: onChanged,
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFEEF3FA),
+      appBar: AppBar(
+        title: Text(_isEdit ? 'Edit Kegiatan' : 'Tambah Kegiatan'),
+        backgroundColor: const Color(0xFF0A192F),
+        foregroundColor: Colors.white,
+        elevation: 0,
+      ),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          physics: const BouncingScrollPhysics(),
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF0F172A).withOpacity(0.08),
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(20),
+                child: EventCover(event: _previewEvent, height: 160),
+              ),
+            ),
+            const SizedBox(height: 16),
+            _section('Informasi Kegiatan', Icons.emoji_events_rounded, [
+              _labeled(
+                'Judul Kegiatan',
+                TextFormField(
+                  controller: _titleController,
+                  style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
+                  textCapitalization: TextCapitalization.words,
+                  decoration: _inputDecoration(hint: 'Contoh: Futsal Cup UBSI Tegal'),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Judul kegiatan wajib diisi';
+                    }
+                    return null;
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              _labeled('Kategori', _buildCategorySelector()),
+              const SizedBox(height: 12),
+              _labeled('Cabang Olahraga (bisa lebih dari satu)', _buildSportSelector()),
+              const SizedBox(height: 6),
+              const Text(
+                'Pilih satu atau lebih cabang olahraga. Kosongkan jika kegiatan umum.',
+                style: TextStyle(fontSize: 10, color: AppTheme.textMuted),
+              ),
+              const SizedBox(height: 12),
+              _labeled(
+                'Lokasi',
+                TextFormField(
+                  controller: _locationController,
+                  style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
+                  decoration: _inputDecoration(hint: 'Contoh: Kampus UBSI Tegal'),
+                  validator: (value) {
+                    if (value == null || value.trim().isEmpty) {
+                      return 'Lokasi wajib diisi';
+                    }
+                    return null;
+                  },
+                ),
+              ),
+            ]),
+            _section('Jadwal Kegiatan', Icons.event_rounded, [
+              _labeled('Tanggal Kegiatan', _buildDateField()),
+              const SizedBox(height: 12),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(child: _labeled('Jam Mulai', _buildTimeField(start: true))),
+                  const SizedBox(width: 12),
+                  Expanded(child: _labeled('Jam Selesai', _buildTimeField(start: false))),
+                ],
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Kosongkan jam jika belum ditentukan.',
+                style: TextStyle(fontSize: 10, color: AppTheme.textMuted),
+              ),
+            ]),
+            _section('Detail & Publikasi', Icons.article_outlined, [
+              _labeled(
+                'Deskripsi',
+                TextFormField(
+                  controller: _descriptionController,
+                  style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
+                  maxLines: 4,
+                  textCapitalization: TextCapitalization.sentences,
+                  decoration: _inputDecoration(hint: 'Jelaskan detail kegiatan...'),
+                ),
+              ),
+              const SizedBox(height: 12),
+              _labeled(
+                'URL Poster (opsional)',
+                TextFormField(
+                  controller: _posterUrlController,
+                  style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
+                  keyboardType: TextInputType.url,
+                  decoration: _inputDecoration(hint: 'https://...'),
+                ),
+              ),
+              const SizedBox(height: 12),
+              _labeled(
+                'Link Pendaftaran / Info (opsional)',
+                TextFormField(
+                  controller: _registrationUrlController,
+                  style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
+                  keyboardType: TextInputType.url,
+                  decoration: _inputDecoration(hint: 'https://...'),
+                ),
+              ),
+              const SizedBox(height: 12),
+              _buildSwitchTile(
+                title: 'Publikasikan ke pengguna',
+                subtitle: 'Jika nonaktif, event hanya terlihat di panel admin.',
+                value: _isPublished,
+                onChanged: (value) => setState(() => _isPublished = value),
+              ),
+            ]),
+            const SizedBox(height: 6),
+            SizedBox(
+              height: 52,
+              child: ElevatedButton(
+                onPressed: _isLoading ? null : _submit,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppTheme.primaryBlue,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                ),
+                child: _isLoading
+                    ? const SizedBox(
+                        height: 22,
+                        width: 22,
+                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                      )
+                    : Text(
+                        _isEdit ? 'Simpan Perubahan' : 'Simpan Kegiatan',
+                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                      ),
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+    );
+  }
+}
