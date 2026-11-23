@@ -1,8 +1,60 @@
+import 'package:image_picker/image_picker.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ubsi_sport/models/event_model.dart';
 
 class EventService {
   final SupabaseClient _supabase = Supabase.instance.client;
+
+  static const maxPosterSizeBytes = 4 * 1024 * 1024;
+  static const _posterBucket = 'payment-proofs';
+
+  Future<String> uploadEventPoster(XFile imageFile) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) throw Exception('User not logged in');
+
+    final bytes = await imageFile.readAsBytes();
+    if (bytes.length > maxPosterSizeBytes) {
+      throw Exception('Ukuran poster maksimal 4 MB');
+    }
+
+    final rawExt = imageFile.name.split('.').last.toLowerCase();
+    final fileExt =
+        const ['jpg', 'jpeg', 'png', 'webp', 'heic'].contains(rawExt)
+        ? rawExt
+        : 'jpg';
+    final fileName =
+        'event_${user.id}_${DateTime.now().millisecondsSinceEpoch}.$fileExt';
+    final path = 'posters/$fileName';
+
+    await _supabase.storage
+        .from(_posterBucket)
+        .uploadBinary(
+          path,
+          bytes,
+          fileOptions: FileOptions(
+            contentType: _contentTypeFor(fileExt),
+            upsert: true,
+          ),
+        );
+
+    return _supabase.storage.from(_posterBucket).getPublicUrl(path);
+  }
+
+  String _contentTypeFor(String fileExt) {
+    switch (fileExt) {
+      case 'jpg':
+      case 'jpeg':
+        return 'image/jpeg';
+      case 'png':
+        return 'image/png';
+      case 'webp':
+        return 'image/webp';
+      case 'heic':
+        return 'image/heic';
+      default:
+        return 'image/jpeg';
+    }
+  }
 
   String _dateToSql(DateTime date) {
     final month = date.month.toString().padLeft(2, '0');

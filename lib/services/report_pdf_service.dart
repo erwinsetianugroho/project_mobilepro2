@@ -1,12 +1,16 @@
-import 'dart:typed_data';
-
 import 'package:archive/archive.dart';
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:image/image.dart' as img;
 import 'package:intl/intl.dart';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ubsi_sport/models/booking_model.dart';
+import 'package:ubsi_sport/services/whatsapp_share_service.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class ReportPdfService {
   static final _currencyFormat = NumberFormat.currency(
@@ -41,6 +45,80 @@ class ReportPdfService {
     }
   }
 
+  /// Fetch the uploaded payment proof from its public URL and downscale it so
+  /// the generated PDF stays reasonably small even when a report contains many
+  /// transactions.
+  static Future<pw.MemoryImage?> _fetchProofImage(String url) async {
+    try {
+      final response = await http
+          .get(Uri.parse(url))
+          .timeout(const Duration(seconds: 15));
+
+      if (response.statusCode < 200 || response.statusCode >= 300) {
+        return null;
+      }
+
+      final decoded = img.decodeImage(response.bodyBytes);
+      if (decoded == null) return null;
+
+      const maxWidth = 1000;
+      final resized = decoded.width > maxWidth
+          ? img.copyResize(decoded, width: maxWidth)
+          : decoded;
+      final jpeg = img.encodeJpg(resized, quality: 75);
+
+      return pw.MemoryImage(Uint8List.fromList(jpeg));
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static Future<Map<String, pw.MemoryImage>> _loadProofImages(
+    List<BookingModel> bookings,
+  ) async {
+    final images = <String, pw.MemoryImage>{};
+
+    // Load in small batches to avoid opening too many connections at once.
+    const batchSize = 4;
+    for (var start = 0; start < bookings.length; start += batchSize) {
+      final batch = bookings.skip(start).take(batchSize);
+      await Future.wait(
+        batch.map((booking) async {
+          final url = booking.paymentProofUrl;
+          if (url == null || url.isEmpty) return;
+
+          final image = await _fetchProofImage(url);
+          if (image != null) images[booking.id] = image;
+        }),
+      );
+    }
+
+    return images;
+  }
+
+  /// Build a descriptive file name that follows the active report filters,
+  /// e.g. `Riwayat_Laporan_Pemasukan_November_2026_Semua_Status_Semua_Lapangan.pdf`.
+  static String buildReportFileName({
+    required String extension,
+    required String periodLabel,
+    required String filterStatusLabel,
+    required String fieldFilterLabel,
+  }) {
+    String sanitize(String value) {
+      final cleaned = value
+          .replaceAll(RegExp(r'[\\/:*?"<>|]'), '')
+          .replaceAll(RegExp(r'\s+'), '_')
+          .trim();
+      return cleaned.isEmpty ? 'Semua' : cleaned;
+    }
+
+    return 'Riwayat_Laporan_Pemasukan_'
+        '${sanitize(periodLabel)}_'
+        '${sanitize(filterStatusLabel)}_'
+        '${sanitize(fieldFilterLabel)}'
+        '.$extension';
+  }
+
   static Future<Uint8List> generateIncomeReportPdf({
     required List<BookingModel> bookings,
     required String periodLabel,
@@ -64,6 +142,11 @@ class ReportPdfService {
     final avgRevenue = totalPaidBookings > 0
         ? (totalRevenue / totalPaidBookings).round()
         : 0;
+
+    final bookingsWithProof = bookings
+        .where((b) => (b.paymentProofUrl ?? '').isNotEmpty)
+        .toList();
+    final proofImages = await _loadProofImages(bookingsWithProof);
 
     const brandDarkBlue = PdfColor.fromInt(0xFF0A192F);
     const brandPrimary = PdfColor.fromInt(0xFF0D6EFD);
@@ -279,7 +362,7 @@ class ReportPdfService {
                   title: 'TOTAL TRANSAKSI',
                   value: '$totalBookings Pesanan',
                   subtitle:
-                      '$totalPaidBookings Lunas • ${totalBookings - totalPaidBookings} Pending/Batal',
+                      '$totalPaidBookings Lunas | ${totalBookings - totalPaidBookings} Pending/Batal',
                   bgColor: lightGray,
                   textColor: textDark,
                   accentColor: brandPrimary,
@@ -378,6 +461,7 @@ class ReportPdfService {
                 4: pw.Alignment.centerLeft,
                 5: pw.Alignment.center,
                 6: pw.Alignment.centerRight,
+                7: pw.Alignment.center,
               },
               cellAlignments: {
                 0: pw.Alignment.center,
@@ -387,6 +471,7 @@ class ReportPdfService {
                 4: pw.Alignment.centerLeft,
                 5: pw.Alignment.center,
                 6: pw.Alignment.centerRight,
+                7: pw.Alignment.center,
               },
               columnWidths: {
                 0: const pw.FixedColumnWidth(
@@ -398,6 +483,7 @@ class ReportPdfService {
                 4: const pw.FixedColumnWidth(68), // Metode
                 5: const pw.FixedColumnWidth(55), // Status
                 6: const pw.FixedColumnWidth(65), // Total
+                7: const pw.FixedColumnWidth(58), // Bukti bayar
               },
               headers: [
                 'No',
@@ -407,6 +493,7 @@ class ReportPdfService {
                 'Metode',
                 'Status',
                 'Nominal',
+                'Bukti',
               ],
               data: List.generate(bookings.length, (index) {
                 final b = bookings[index];
@@ -427,6 +514,30 @@ class ReportPdfService {
                     ? 'BATAL'
                     : 'PENDING';
 
+                final hasProof = (b.paymentProofUrl ?? '').isNotEmpty;
+                final proof = proofImages[b.id];
+
+                final proofCell = proof != null
+                    ? pw.Container(
+                        width: 48,
+                        height: 48,
+                        decoration: pw.BoxDecoration(
+                          border: pw.Border.all(color: borderGray, width: 0.5),
+                          borderRadius: const pw.BorderRadius.all(
+                            pw.Radius.circular(3),
+                          ),
+                        ),
+                        child: pw.Image(proof, fit: pw.BoxFit.contain),
+                      )
+                    : pw.Text(
+                        hasProof ? 'Gagal' : '-',
+                        style: pw.TextStyle(
+                          font: regularFont,
+                          fontSize: 7,
+                          color: textMuted,
+                        ),
+                      );
+
                 return [
                   '${index + 1}',
                   '$dateStr\n$timeStr',
@@ -435,6 +546,7 @@ class ReportPdfService {
                   _formatPaymentMethod(b.paymentMethod),
                   statusText,
                   _currencyFormat.format(b.totalPrice),
+                  proofCell,
                 ];
               }),
             ),
@@ -640,12 +752,12 @@ class ReportPdfService {
       adminName: adminName,
     );
 
-    final sanitizedPeriod = periodLabel
-        .replaceAll(' ', '_')
-        .replaceAll('/', '-')
-        .replaceAll(':', '');
-
-    final fileName = 'Laporan_Pemasukan_UBSI_$sanitizedPeriod.pdf';
+    final fileName = buildReportFileName(
+      extension: 'pdf',
+      periodLabel: periodLabel,
+      filterStatusLabel: filterStatusLabel,
+      fieldFilterLabel: fieldFilterLabel,
+    );
 
     await Printing.layoutPdf(
       onLayout: (PdfPageFormat format) async => pdfBytes,
@@ -653,7 +765,149 @@ class ReportPdfService {
     );
   }
 
-  /// Share PDF directly via system share dialog (or fallback to Printing.sharePdf)
+  /// Generate the report and send the PDF directly to WhatsApp.
+  ///
+  /// On Android this uses a native share intent that targets WhatsApp with the
+  /// PDF attached. Other platforms fall back to the regular system share sheet.
+  static Future<void> sharePdfToWhatsApp({
+    required List<BookingModel> bookings,
+    required String periodLabel,
+    required String filterStatusLabel,
+    required String fieldFilterLabel,
+    required String adminName,
+  }) async {
+    final pdfBytes = await generateIncomeReportPdf(
+      bookings: bookings,
+      periodLabel: periodLabel,
+      filterStatusLabel: filterStatusLabel,
+      fieldFilterLabel: fieldFilterLabel,
+      adminName: adminName,
+    );
+
+    final fileName = buildReportFileName(
+      extension: 'pdf',
+      periodLabel: periodLabel,
+      filterStatusLabel: filterStatusLabel,
+      fieldFilterLabel: fieldFilterLabel,
+    );
+
+    final subject = 'Laporan Pemasukan UBSI Sport - $periodLabel';
+    final text = 'Laporan Pemasukan UBSI Sport ($periodLabel)';
+
+    // Android can attach the PDF straight to WhatsApp through a native intent.
+    final sentToWhatsApp = await WhatsAppShareService.sharePdf(
+      bytes: pdfBytes,
+      fileName: fileName,
+      text: text,
+    );
+    if (sentToWhatsApp) return;
+
+    // Desktop browsers cannot attach local files to WhatsApp. Try the Web
+    // Share API first; if it is unsupported, upload the PDF and send a link
+    // instead of downloading it.
+    if (kIsWeb) {
+      try {
+        await _sharePdfBytes(
+          pdfBytes: pdfBytes,
+          fileName: fileName,
+          subject: subject,
+          text: text,
+        );
+        return;
+      } on ReportShareException {
+        final link = await _uploadReportAndGetLink(pdfBytes, fileName);
+        if (link == null) {
+          throw const ReportShareException(
+            'Gagal mengunggah PDF untuk dibagikan. '
+            'Gunakan menu Unduh lalu kirim manual, atau gunakan aplikasi Android.',
+          );
+        }
+
+        final opened = await _openWhatsAppLink(
+          '$text\n\nUnduh laporan PDF: $link',
+        );
+        if (!opened) {
+          throw const ReportShareException('Tidak dapat membuka WhatsApp.');
+        }
+        return;
+      }
+    }
+
+    await _sharePdfBytes(
+      pdfBytes: pdfBytes,
+      fileName: fileName,
+      subject: subject,
+      text: text,
+    );
+  }
+
+  static Future<String?> _uploadReportAndGetLink(
+    Uint8List pdfBytes,
+    String fileName,
+  ) async {
+    try {
+      final client = Supabase.instance.client;
+      final userId = client.auth.currentUser?.id ?? 'admin';
+      final path =
+          'receipts/${userId}_report_${DateTime.now().millisecondsSinceEpoch}_$fileName';
+
+      await client.storage
+          .from('payment-proofs')
+          .uploadBinary(
+            path,
+            pdfBytes,
+            fileOptions: FileOptions(
+              contentType: 'application/pdf',
+              upsert: true,
+            ),
+          );
+
+      return client.storage.from('payment-proofs').getPublicUrl(path);
+    } catch (e) {
+      debugPrint('[ReportShare] failed to upload report: $e');
+      return null;
+    }
+  }
+
+  static Future<bool> _openWhatsAppLink(String text) async {
+    final encoded = Uri.encodeComponent(text);
+    final appUri = Uri.parse('whatsapp://send?text=$encoded');
+    final webUri = Uri.parse('https://wa.me/?text=$encoded');
+
+    // On web, try the installed WhatsApp app first instead of WhatsApp Web.
+    if (kIsWeb) {
+      try {
+        final opened = await launchUrl(
+          appUri,
+          mode: LaunchMode.platformDefault,
+          webOnlyWindowName: '_self',
+        );
+        if (opened) return true;
+      } catch (e) {
+        debugPrint('[ReportShare] WhatsApp app scheme failed: $e');
+      }
+    }
+
+    try {
+      return await launchUrl(
+        webUri,
+        mode: kIsWeb
+            ? LaunchMode.platformDefault
+            : LaunchMode.externalApplication,
+        webOnlyWindowName: kIsWeb ? '_self' : null,
+      );
+    } catch (e) {
+      debugPrint('[ReportShare] failed to open WhatsApp: $e');
+      return false;
+    }
+  }
+
+  /// Share PDF via the system share sheet.
+  ///
+  /// The printing fallback is only used when the share plugin is unavailable.
+  /// Platforms such as Windows still show the native share UI while reporting
+  /// [ShareResultStatus.unavailable], so falling back on that status would
+  /// produce a second PDF.
   static Future<void> sharePdf({
     required List<BookingModel> bookings,
     required String periodLabel,
@@ -669,31 +923,49 @@ class ReportPdfService {
       adminName: adminName,
     );
 
-    final sanitizedPeriod = periodLabel
-        .replaceAll(' ', '_')
-        .replaceAll('/', '-')
-        .replaceAll(':', '');
+    final fileName = buildReportFileName(
+      extension: 'pdf',
+      periodLabel: periodLabel,
+      filterStatusLabel: filterStatusLabel,
+      fieldFilterLabel: fieldFilterLabel,
+    );
 
-    final fileName = 'Laporan_Pemasukan_UBSI_$sanitizedPeriod.pdf';
+    await _sharePdfBytes(
+      pdfBytes: pdfBytes,
+      fileName: fileName,
+      subject: 'Laporan Pemasukan UBSI Sport - $periodLabel',
+      text: 'Laporan Pemasukan UBSI Sport ($periodLabel)',
+    );
+  }
+
+  static Future<void> _sharePdfBytes({
+    required Uint8List pdfBytes,
+    required String fileName,
+    required String subject,
+    required String text,
+  }) async {
+    final xFile = XFile.fromData(
+      pdfBytes,
+      name: fileName,
+      mimeType: 'application/pdf',
+    );
 
     try {
-      final xFile = XFile.fromData(
-        pdfBytes,
-        name: fileName,
-        mimeType: 'application/pdf',
-      );
-      final result = await SharePlus.instance.share(
+      await SharePlus.instance.share(
         ShareParams(
           files: [xFile],
-          text: 'Laporan Pemasukan UBSI Sport ($periodLabel)',
-          subject: 'Laporan Pemasukan UBSI Sport - $periodLabel',
+          fileNameOverrides: [fileName],
+          text: text,
+          subject: subject,
+          title: subject,
+          downloadFallbackEnabled: false,
         ),
       );
-      if (result.status == ShareResultStatus.unavailable) {
-        await Printing.sharePdf(bytes: pdfBytes, filename: fileName);
-      }
     } catch (_) {
-      await Printing.sharePdf(bytes: pdfBytes, filename: fileName);
+      throw const ReportShareException(
+        'Perangkat/browser ini tidak mendukung pengiriman file PDF langsung. '
+        'Gunakan aplikasi Android untuk mengirim PDF ke WhatsApp.',
+      );
     }
   }
 
@@ -712,6 +984,7 @@ class ReportPdfService {
     'Metode Pembayaran',
     'Status',
     'Total Harga (Rp)',
+    'Link Bukti Bayar',
   ];
 
   static const List<double> _excelColumnWidths = [
@@ -729,6 +1002,7 @@ class ReportPdfService {
     22,
     12,
     18,
+    48,
   ];
 
   static String _escapeXml(String value) {
@@ -795,10 +1069,14 @@ class ReportPdfService {
         _ExcelCell(_formatPaymentMethod(b.paymentMethod), style: 2),
         _ExcelCell(b.statusDisplay, style: 3),
         _ExcelCell('${b.totalPrice}', style: 5, numeric: true),
+        _ExcelCell(
+          (b.paymentProofUrl ?? '').isEmpty ? '-' : b.paymentProofUrl!,
+          style: 2,
+        ),
       ]);
     }
 
-    const lastColumn = 13;
+    const lastColumn = 14;
     final lastRow = rows.length + 1;
 
     final sheet = StringBuffer()
@@ -1008,15 +1286,17 @@ class ReportPdfService {
   static Future<void> exportExcel({
     required List<BookingModel> bookings,
     required String periodLabel,
+    required String filterStatusLabel,
+    required String fieldFilterLabel,
   }) async {
     final bytes = generateExcelBytes(bookings);
 
-    final sanitizedPeriod = periodLabel
-        .replaceAll(' ', '_')
-        .replaceAll('/', '-')
-        .replaceAll(':', '');
-
-    final fileName = 'Laporan_Pemasukan_UBSI_$sanitizedPeriod.xlsx';
+    final fileName = buildReportFileName(
+      extension: 'xlsx',
+      periodLabel: periodLabel,
+      filterStatusLabel: filterStatusLabel,
+      fieldFilterLabel: fieldFilterLabel,
+    );
 
     try {
       final xFile = XFile.fromData(
@@ -1025,20 +1305,28 @@ class ReportPdfService {
         mimeType:
             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
       );
-      final result = await SharePlus.instance.share(
+      await SharePlus.instance.share(
         ShareParams(
           files: [xFile],
+          fileNameOverrides: [fileName],
           text: 'Laporan Pemasukan UBSI Sport ($periodLabel)',
           subject: 'Laporan Pemasukan UBSI Sport - $periodLabel',
+          title: 'Laporan Pemasukan UBSI Sport - $periodLabel',
         ),
       );
-      if (result.status == ShareResultStatus.unavailable) {
-        await Printing.sharePdf(bytes: bytes, filename: fileName);
-      }
     } catch (_) {
       await Printing.sharePdf(bytes: bytes, filename: fileName);
     }
   }
+}
+
+class ReportShareException implements Exception {
+  final String message;
+
+  const ReportShareException(this.message);
+
+  @override
+  String toString() => message;
 }
 
 class _ExcelCell {

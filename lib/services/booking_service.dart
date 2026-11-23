@@ -251,6 +251,22 @@ class BookingService {
         .toList();
   }
 
+  // Fetch one booking that belongs to the logged-in user
+  Future<BookingModel?> getBookingById(String bookingId) async {
+    final user = _supabase.auth.currentUser;
+    if (user == null) return null;
+
+    final response = await _supabase
+        .from('bookings')
+        .select('*, fields(*)')
+        .eq('id', bookingId)
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+    if (response == null) return null;
+    return BookingModel.fromJson(response);
+  }
+
   // Fetch all bookings for admin
   Future<List<BookingModel>> getAllBookingsForAdmin() async {
     final response = await _supabase

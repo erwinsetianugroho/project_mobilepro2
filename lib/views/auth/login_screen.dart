@@ -2,22 +2,21 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ubsi_sport/core/theme/app_theme.dart';
-import 'package:ubsi_sport/services/auth_service.dart';
-import 'package:ubsi_sport/views/auth/auth_wrapper.dart';
+import 'package:ubsi_sport/views/auth/login_loading_screen.dart';
 import 'package:ubsi_sport/views/auth/register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  final String? notice;
+
+  const LoginScreen({super.key, this.notice});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStateMixin {
+class _LoginScreenState extends State<LoginScreen> with TickerProviderStateMixin {
   final _formKey = GlobalKey<FormState>();
-  final _authService = AuthService();
 
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -28,8 +27,13 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   late final Animation<double> _cardAnimation;
   late final Animation<double> _footerAnimation;
 
+  late final AnimationController _shakeController;
+  late final Animation<double> _shakeOffset;
+
   bool _isLoading = false;
   bool _obscurePassword = true;
+  bool _hasError = false;
+  String? _errorMessage;
 
   @override
   void initState() {
@@ -54,11 +58,37 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
     _footerAnimation = buildAnimation(0.4, 0.95);
 
     _animationController.forward();
+
+    _shakeController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 620),
+    );
+
+    if (widget.notice != null && widget.notice!.isNotEmpty) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        setState(() {
+          _hasError = true;
+          _errorMessage = widget.notice;
+        });
+      });
+    }
+
+    _shakeOffset = TweenSequence<double>([
+      TweenSequenceItem(tween: Tween(begin: 0, end: -14), weight: 1),
+      TweenSequenceItem(tween: Tween(begin: -14, end: 14), weight: 2),
+      TweenSequenceItem(tween: Tween(begin: 14, end: -10), weight: 2),
+      TweenSequenceItem(tween: Tween(begin: -10, end: 10), weight: 2),
+      TweenSequenceItem(tween: Tween(begin: 10, end: -6), weight: 2),
+      TweenSequenceItem(tween: Tween(begin: -6, end: 6), weight: 2),
+      TweenSequenceItem(tween: Tween(begin: 6, end: 0), weight: 1),
+    ]).animate(CurvedAnimation(parent: _shakeController, curve: Curves.easeOut));
   }
 
   @override
   void dispose() {
     _animationController.dispose();
+    _shakeController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -92,45 +122,93 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
   Future<void> _handleLogin() async {
     if (!_formKey.currentState!.validate()) return;
 
-    setState(() => _isLoading = true);
-    try {
-      await _authService.signIn(
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
-      );
+    setState(() {
+      _isLoading = true;
+      _hasError = false;
+      _errorMessage = null;
+    });
 
-      if (!mounted) return;
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (_) => const AuthWrapper()),
-        (route) => false,
-      );
-    } on AuthException catch (e) {
-      if (!mounted) return;
-      String message = e.message;
-      if (message.toLowerCase().contains('email not confirmed')) {
-        message = 'Email belum dikonfirmasi. Silakan buka Supabase Dashboard -> Authentication -> Users -> klik titik tiga di samping user -> Confirm User.';
-      } else if (message.toLowerCase().contains('invalid login credentials')) {
-        message = 'Email atau kata sandi salah. Silakan periksa kembali.';
-      }
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message),
-          backgroundColor: AppTheme.statusDanger,
-          duration: const Duration(seconds: 4),
+    final message = await Navigator.of(context).push<String>(
+      PageRouteBuilder(
+        transitionDuration: const Duration(milliseconds: 350),
+        pageBuilder: (context, animation, secondaryAnimation) => LoginLoadingScreen(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
         ),
-      );
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('Login gagal: ${e.toString()}'),
-          backgroundColor: AppTheme.statusDanger,
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _isLoading = false);
+        transitionsBuilder: (context, animation, secondaryAnimation, child) {
+          return FadeTransition(opacity: animation, child: child);
+        },
+      ),
+    );
+
+    if (!mounted) return;
+    setState(() => _isLoading = false);
+
+    if (message != null) {
+      _showLoginError(message);
     }
+  }
+
+  void _showLoginError(String message) {
+    setState(() {
+      _hasError = true;
+      _errorMessage = message;
+    });
+    _shakeController.forward(from: 0);
+  }
+
+  Widget _buildErrorBanner(String message) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 12, 10, 12),
+      decoration: BoxDecoration(
+        color: AppTheme.statusDanger.withOpacity(0.10),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppTheme.statusDanger.withOpacity(0.45),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: AppTheme.statusDanger.withOpacity(0.16),
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(
+              Icons.priority_high_rounded,
+              color: AppTheme.statusDanger,
+              size: 16,
+            ),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              message,
+              style: const TextStyle(
+                color: Color(0xFFB91C1C),
+                fontSize: 12.5,
+                height: 1.4,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          GestureDetector(
+            onTap: () => setState(() {
+              _hasError = false;
+              _errorMessage = null;
+            }),
+            child: Icon(
+              Icons.close_rounded,
+              color: const Color(0xFFB91C1C).withOpacity(0.7),
+              size: 18,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -286,22 +364,35 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                       const SizedBox(height: 28),
 
                       // Card
-                      _riseUp(
-                        animation: _cardAnimation,
-                        offset: 100,
-                        scaleFrom: 0.9,
-                        child: Container(
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(28),
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF0A192F).withOpacity(0.10),
-                                blurRadius: 34,
-                                offset: const Offset(0, 18),
-                              ),
-                            ],
-                          ),
-                          child: ClipRRect(
+                      AnimatedBuilder(
+                        animation: _shakeController,
+                        builder: (context, child) {
+                          return Transform.translate(
+                            offset: Offset(_shakeOffset.value, 0),
+                            child: child,
+                          );
+                        },
+                        child: _riseUp(
+                          animation: _cardAnimation,
+                          offset: 100,
+                          scaleFrom: 0.9,
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 350),
+                            curve: Curves.easeOut,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(28),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: _hasError
+                                      ? AppTheme.statusDanger.withOpacity(0.30)
+                                      : const Color(0xFF0A192F).withOpacity(0.10),
+                                  blurRadius: _hasError ? 30 : 34,
+                                  spreadRadius: _hasError ? 2 : 0,
+                                  offset: const Offset(0, 18),
+                                ),
+                              ],
+                            ),
+                            child: ClipRRect(
                             borderRadius: BorderRadius.circular(28),
                             child: BackdropFilter(
                               filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
@@ -310,8 +401,10 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                                 decoration: BoxDecoration(
                                   borderRadius: BorderRadius.circular(28),
                                   border: Border.all(
-                                    color: Colors.white.withOpacity(0.7),
-                                    width: 1.2,
+                                    color: _hasError
+                                        ? AppTheme.statusDanger.withOpacity(0.65)
+                                        : Colors.white.withOpacity(0.7),
+                                    width: _hasError ? 1.6 : 1.2,
                                   ),
                                   gradient: LinearGradient(
                                     begin: Alignment.topLeft,
@@ -428,10 +521,43 @@ class _LoginScreenState extends State<LoginScreen> with SingleTickerProviderStat
                               ),
                             ),
                           ],
+                                  ),
                                 ),
                               ),
                             ),
                           ),
+                        ),
+                      ),
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 320),
+                        curve: Curves.easeOutCubic,
+                        alignment: Alignment.topCenter,
+                        child: AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 320),
+                          transitionBuilder: (child, animation) {
+                            final offset = Tween<Offset>(
+                              begin: const Offset(0, -0.4),
+                              end: Offset.zero,
+                            ).animate(animation);
+                            return FadeTransition(
+                              opacity: animation,
+                              child: SlideTransition(
+                                position: offset,
+                                child: child,
+                              ),
+                            );
+                          },
+                          child: _hasError && _errorMessage != null
+                              ? Padding(
+                                  key: const ValueKey('login-error'),
+                                  padding: const EdgeInsets.only(top: 14),
+                                  child: _buildErrorBanner(_errorMessage!),
+                                )
+                              : const SizedBox(
+                                  key: ValueKey('login-no-error'),
+                                  width: double.infinity,
+                                  height: 0,
+                                ),
                         ),
                       ),
                       const SizedBox(height: 20),

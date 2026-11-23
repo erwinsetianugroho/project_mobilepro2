@@ -6,12 +6,7 @@ class EventCover extends StatelessWidget {
   final double? height;
   final double? width;
 
-  const EventCover({
-    super.key,
-    required this.event,
-    this.height,
-    this.width,
-  });
+  const EventCover({super.key, required this.event, this.height, this.width});
 
   IconData get _icon {
     switch (event.primarySportType) {
@@ -58,7 +53,7 @@ class EventCover extends StatelessWidget {
 
     return SizedBox(
       height: height,
-      width: width,
+      width: width ?? double.infinity,
       child: Image.network(
         poster,
         fit: BoxFit.cover,
@@ -76,7 +71,7 @@ class EventCover extends StatelessWidget {
 
     return SizedBox(
       height: height,
-      width: width,
+      width: width ?? double.infinity,
       child: LayoutBuilder(
         builder: (context, constraints) {
           final shortest = constraints.biggest.shortestSide.isFinite
@@ -97,12 +92,18 @@ class EventCover extends StatelessWidget {
                 Positioned(
                   top: -shortest * 0.4,
                   right: -shortest * 0.2,
-                  child: _buildBlob(shortest * 1.1, Colors.white.withOpacity(0.14)),
+                  child: _buildBlob(
+                    shortest * 1.1,
+                    Colors.white.withOpacity(0.14),
+                  ),
                 ),
                 Positioned(
                   bottom: -shortest * 0.5,
                   left: -shortest * 0.25,
-                  child: _buildBlob(shortest * 1.2, Colors.white.withOpacity(0.10)),
+                  child: _buildBlob(
+                    shortest * 1.2,
+                    Colors.white.withOpacity(0.10),
+                  ),
                 ),
                 if (showIcon)
                   Center(
@@ -133,9 +134,7 @@ class EventCover extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [color, color.withOpacity(0)],
-        ),
+        gradient: RadialGradient(colors: [color, color.withOpacity(0)]),
       ),
     );
   }
@@ -245,11 +244,17 @@ class EventCategoryChip extends StatelessWidget {
   final EventModel event;
   final bool compact;
 
-  const EventCategoryChip({super.key, required this.event, this.compact = false});
+  const EventCategoryChip({
+    super.key,
+    required this.event,
+    this.compact = false,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final color = event.isTurnamen ? const Color(0xFF0D6EFD) : const Color(0xFF7C3AED);
+    final color = event.isTurnamen
+        ? const Color(0xFF0D6EFD)
+        : const Color(0xFF7C3AED);
 
     return Container(
       padding: EdgeInsets.symmetric(
@@ -265,7 +270,9 @@ class EventCategoryChip extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            event.isTurnamen ? Icons.emoji_events_rounded : Icons.celebration_rounded,
+            event.isTurnamen
+                ? Icons.emoji_events_rounded
+                : Icons.celebration_rounded,
             size: compact ? 11 : 13,
             color: color,
           ),

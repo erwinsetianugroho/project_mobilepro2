@@ -37,6 +37,51 @@ class BookingModel {
     this.profile,
   });
 
+  bool get isCash => paymentMethod == 'kasir_tunai';
+
+  bool get isActive =>
+      status == 'menunggu_pembayaran' || status == 'menunggu_konfirmasi';
+
+  bool get isCompleted => status == 'lunas';
+
+  bool get isCancelled => status == 'dibatalkan';
+
+  bool get canUploadProof => !isCash && status == 'menunggu_pembayaran';
+
+  String get shortId =>
+      id.length > 8 ? id.substring(0, 8).toUpperCase() : id.toUpperCase();
+
+  String get paymentMethodDisplay =>
+      isCash ? 'Bayar Tunai di Kasir' : 'Transfer Bank';
+
+  double get durationHours {
+    final startMinutes = _minutesFromTime(startTime);
+    final endMinutes = _minutesFromTime(endTime);
+    if (startMinutes == null ||
+        endMinutes == null ||
+        endMinutes <= startMinutes) {
+      return 1;
+    }
+    return (endMinutes - startMinutes) / 60;
+  }
+
+  String get durationLabel {
+    final hours = durationHours;
+    if (hours == hours.roundToDouble()) {
+      return '${hours.toInt()} jam';
+    }
+    return '${hours.toStringAsFixed(1).replaceAll('.', ',')} jam';
+  }
+
+  static int? _minutesFromTime(String value) {
+    final parts = value.split(':');
+    if (parts.length < 2) return null;
+    final hour = int.tryParse(parts[0]);
+    final minute = int.tryParse(parts[1]);
+    if (hour == null || minute == null) return null;
+    return hour * 60 + minute;
+  }
+
   String get statusDisplay {
     switch (status) {
       case 'menunggu_pembayaran':
@@ -81,11 +126,15 @@ class BookingModel {
       paymentProofUrl: json['payment_proof_url'] as String?,
       status: json['status'] as String? ?? 'menunggu_pembayaran',
       notes: json['notes'] as String?,
-      createdAt: json['created_at'] != null 
-          ? DateTime.tryParse(json['created_at'] as String) 
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'] as String)
           : null,
-      field: json['fields'] != null ? FieldModel.fromJson(json['fields']) : null,
-      profile: json['profiles'] != null ? ProfileModel.fromJson(json['profiles']) : null,
+      field: json['fields'] != null
+          ? FieldModel.fromJson(json['fields'])
+          : null,
+      profile: json['profiles'] != null
+          ? ProfileModel.fromJson(json['profiles'])
+          : null,
     );
   }
 }

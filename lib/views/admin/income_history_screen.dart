@@ -15,8 +15,13 @@ enum FilterPeriodMode { monthly, daily, yearly, all }
 
 class IncomeHistoryScreen extends StatefulWidget {
   final ProfileModel profile;
+  final bool showBottomActionBar;
 
-  const IncomeHistoryScreen({super.key, required this.profile});
+  const IncomeHistoryScreen({
+    super.key,
+    required this.profile,
+    this.showBottomActionBar = true,
+  });
 
   @override
   State<IncomeHistoryScreen> createState() => _IncomeHistoryScreenState();
@@ -289,7 +294,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
     setState(() => _isExporting = true);
     try {
       if (isShare) {
-        await ReportPdfService.sharePdf(
+        await ReportPdfService.sharePdfToWhatsApp(
           bookings: bookings,
           periodLabel: _periodLabel,
           filterStatusLabel: _statusOptions[_selectedStatus] ?? _selectedStatus,
@@ -308,7 +313,9 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
     } catch (e) {
       if (!mounted) return;
       final errStr = e.toString();
-      final msg = errStr.contains('MissingPluginException')
+      final msg = e is ReportShareException
+          ? e.message
+          : errStr.contains('MissingPluginException')
           ? 'Perlu restart aplikasi: Hentikan dan jalankan ulang "flutter run" agar dependensi PDF aktif.'
           : 'Gagal membuat dokumen PDF: $errStr';
       ScaffoldMessenger.of(context).showSnackBar(
@@ -342,6 +349,8 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
       await ReportPdfService.exportExcel(
         bookings: bookings,
         periodLabel: _periodLabel,
+        filterStatusLabel: _statusOptions[_selectedStatus] ?? _selectedStatus,
+        fieldFilterLabel: _selectedFieldLabel,
       );
     } catch (e) {
       if (!mounted) return;
@@ -466,20 +475,21 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
     return buffer.toString();
   }
 
-  Future<void> _shareToWhatsApp() async {
-    final text = _generateReportSummaryText();
+  Future<void> _openWhatsAppWithText(String text) async {
     final encoded = Uri.encodeComponent(text);
-    final waUrl = Uri.parse('https://api.whatsapp.com/send?text=$encoded');
-    final waFallback = Uri.parse('https://wa.me/?text=$encoded');
+    final appUri = Uri.parse('whatsapp://send?text=$encoded');
+    final webUri = Uri.parse('https://wa.me/?text=$encoded');
 
     try {
-      if (await canLaunchUrl(waUrl)) {
-        await launchUrl(waUrl, mode: LaunchMode.externalApplication);
-      } else if (await canLaunchUrl(waFallback)) {
-        await launchUrl(waFallback, mode: LaunchMode.externalApplication);
-      } else {
-        await launchUrl(waFallback, mode: LaunchMode.platformDefault);
+      if (await launchUrl(appUri, mode: LaunchMode.externalApplication)) {
+        return;
       }
+    } catch (_) {
+      // WhatsApp app not installed; fall back to WhatsApp Web.
+    }
+
+    try {
+      await launchUrl(webUri, mode: LaunchMode.externalApplication);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -489,6 +499,10 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
         ),
       );
     }
+  }
+
+  Future<void> _shareToWhatsApp() async {
+    await _openWhatsAppWithText(_generateReportSummaryText());
   }
 
   Future<void> _copyReportToClipboard() async {
@@ -515,7 +529,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
     );
 
     try {
-      await launchUrl(emailUri);
+      await launchUrl(emailUri, mode: LaunchMode.externalApplication);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -591,22 +605,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
                     'Kirim rincian pemesanan ini ke kontak atau grup WhatsApp',
                 onTap: () async {
                   Navigator.pop(ctx);
-                  final waUrl = Uri.parse(
-                    'https://api.whatsapp.com/send?text=${Uri.encodeComponent(text)}',
-                  );
-                  try {
-                    await launchUrl(
-                      waUrl,
-                      mode: LaunchMode.externalApplication,
-                    );
-                  } catch (_) {
-                    await launchUrl(
-                      Uri.parse(
-                        'https://wa.me/?text=${Uri.encodeComponent(text)}',
-                      ),
-                      mode: LaunchMode.platformDefault,
-                    );
-                  }
+                  await _openWhatsAppWithText(text);
                 },
               ),
               const SizedBox(height: 10),
@@ -839,8 +838,8 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
               _buildExportOptionTile(
                 icon: Icons.picture_as_pdf_rounded,
                 color: const Color(0xFFEF4444),
-                title: 'Bagikan Dokumen PDF Resmi',
-                subtitle: 'Kirim file dokumen PDF resmi berlogo UBSI ke aplikasi lain',
+                title: 'Bagikan Dokumen PDF ke WhatsApp',
+                subtitle: 'Kirim file dokumen PDF resmi berlogo UBSI langsung ke WhatsApp',
                 onTap: () {
                   Navigator.pop(ctx);
                   _handleExportPdf(isShare: true);
@@ -1233,7 +1232,9 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
                 ],
               ),
             ),
-      bottomNavigationBar: _buildBottomActionBar(filtered.length),
+      bottomNavigationBar: widget.showBottomActionBar
+          ? _buildBottomActionBar(filtered.length)
+          : null,
     );
   }
 
