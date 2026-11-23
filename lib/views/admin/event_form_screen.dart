@@ -1,4 +1,7 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:ubsi_sport/core/theme/app_theme.dart';
 import 'package:ubsi_sport/models/event_model.dart';
 import 'package:ubsi_sport/services/event_service.dart';
@@ -23,6 +26,10 @@ class _EventFormScreenState extends State<EventFormScreen> {
   final _posterUrlController = TextEditingController();
   final _registrationUrlController = TextEditingController();
 
+  final _imagePicker = ImagePicker();
+  XFile? _posterFile;
+  Uint8List? _posterBytes;
+
   String _category = 'turnamen';
   final Set<String> _selectedSports = {};
   DateTime _eventDate = DateTime.now();
@@ -34,7 +41,13 @@ class _EventFormScreenState extends State<EventFormScreen> {
   bool get _isEdit => widget.event != null;
 
   static const _sportKeys = ['futsal', 'badminton', 'basket', 'voli', 'padel'];
-  static const _sportLabels = ['Futsal', 'Badminton', 'Basket', 'Voli', 'Padel'];
+  static const _sportLabels = [
+    'Futsal',
+    'Badminton',
+    'Basket',
+    'Voli',
+    'Padel',
+  ];
 
   static const _days = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
   static const _months = [
@@ -126,7 +139,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
 
     return EventModel(
       id: widget.event?.id ?? 'preview',
-      title: _titleController.text.trim().isEmpty ? 'Judul Kegiatan' : _titleController.text.trim(),
+      title: _titleController.text.trim().isEmpty
+          ? 'Judul Kegiatan'
+          : _titleController.text.trim(),
       category: _category,
       sportTypes: _selectedSports.toList(),
       eventDate: _eventDate,
@@ -167,6 +182,90 @@ class _EventFormScreenState extends State<EventFormScreen> {
     });
   }
 
+  Future<void> _pickPoster(ImageSource source) async {
+    try {
+      final picked = await _imagePicker.pickImage(
+        source: source,
+        imageQuality: 90,
+        maxWidth: 2000,
+      );
+      if (picked == null) return;
+
+      final bytes = await picked.readAsBytes();
+      if (!mounted) return;
+
+      if (bytes.length > EventService.maxPosterSizeBytes) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Ukuran poster maksimal 4 MB. Pilih file yang lebih kecil.',
+            ),
+            backgroundColor: AppTheme.statusDanger,
+          ),
+        );
+        return;
+      }
+
+      setState(() {
+        _posterFile = picked;
+        _posterBytes = bytes;
+      });
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal memilih poster: ${e.toString()}'),
+          backgroundColor: AppTheme.statusDanger,
+        ),
+      );
+    }
+  }
+
+  void _showPosterSourceDialog() {
+    showModalBottomSheet(
+      context: context,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (_) => SafeArea(
+        child: Wrap(
+          children: [
+            ListTile(
+              leading: const Icon(
+                Icons.photo_camera_rounded,
+                color: AppTheme.primaryBlue,
+              ),
+              title: const Text('Ambil Foto Kamera'),
+              onTap: () {
+                Navigator.pop(context);
+                _pickPoster(ImageSource.camera);
+              },
+            ),
+            ListTile(
+              leading: const Icon(
+                Icons.photo_library_rounded,
+                color: AppTheme.primaryBlue,
+              ),
+              title: const Text('Pilih dari Galeri'),
+              onTap: () {
+                Navigator.pop(context);
+                _pickPoster(ImageSource.gallery);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _removePoster() {
+    setState(() {
+      _posterFile = null;
+      _posterBytes = null;
+      _posterUrlController.clear();
+    });
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
 
@@ -189,8 +288,13 @@ class _EventFormScreenState extends State<EventFormScreen> {
       final title = _titleController.text.trim();
       final location = _locationController.text.trim();
       final description = _descriptionController.text.trim();
-      final posterUrl = _posterUrlController.text.trim();
+      var posterUrl = _posterUrlController.text.trim();
       final registrationUrl = _registrationUrlController.text.trim();
+
+      if (_posterFile != null) {
+        posterUrl = await _eventService.uploadEventPoster(_posterFile!);
+        _posterUrlController.text = posterUrl;
+      }
 
       if (_isEdit) {
         await _eventService.updateEvent(
@@ -226,7 +330,11 @@ class _EventFormScreenState extends State<EventFormScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_isEdit ? 'Kegiatan berhasil diperbarui' : 'Kegiatan berhasil ditambahkan'),
+          content: Text(
+            _isEdit
+                ? 'Kegiatan berhasil diperbarui'
+                : 'Kegiatan berhasil ditambahkan',
+          ),
           backgroundColor: AppTheme.statusSuccess,
         ),
       );
@@ -239,6 +347,11 @@ class _EventFormScreenState extends State<EventFormScreen> {
         message = 'Akses ditolak. Pastikan policy RLS tabel events mengizinkan admin untuk insert/update.';
       } else if (raw.contains('events_category_check')) {
         message = 'Kategori tidak valid. Jalankan ulang SQL tabel events terbaru di Supabase.';
+      } else if (raw.contains('maksimal 4 MB') ||
+          raw.contains('Payload too large')) {
+        message = 'Ukuran poster terlalu besar. Maksimal 4 MB.';
+      } else if (raw.contains('Bucket not found')) {
+        message = 'Storage poster belum tersedia di Supabase.';
       }
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -284,7 +397,11 @@ class _EventFormScreenState extends State<EventFormScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textDark),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: AppTheme.textDark,
+          ),
         ),
         const SizedBox(height: 6),
         child,
@@ -448,7 +565,11 @@ class _EventFormScreenState extends State<EventFormScreen> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.calendar_today_outlined, size: 17, color: AppTheme.primaryBlue),
+            const Icon(
+              Icons.calendar_today_outlined,
+              size: 17,
+              color: AppTheme.primaryBlue,
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -456,7 +577,10 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
               ),
             ),
-            const Icon(Icons.arrow_drop_down_rounded, color: AppTheme.textMuted),
+            const Icon(
+              Icons.arrow_drop_down_rounded,
+              color: AppTheme.textMuted,
+            ),
           ],
         ),
       ),
@@ -477,14 +601,20 @@ class _EventFormScreenState extends State<EventFormScreen> {
         ),
         child: Row(
           children: [
-            const Icon(Icons.access_time_rounded, size: 17, color: AppTheme.primaryBlue),
+            const Icon(
+              Icons.access_time_rounded,
+              size: 17,
+              color: AppTheme.primaryBlue,
+            ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 time == null ? 'Pilih jam' : _formatTime(time)!,
                 style: TextStyle(
                   fontSize: 13,
-                  color: time == null ? const Color(0xFF94A3B8) : AppTheme.textDark,
+                  color: time == null
+                      ? const Color(0xFF94A3B8)
+                      : AppTheme.textDark,
                 ),
               ),
             ),
@@ -499,7 +629,11 @@ class _EventFormScreenState extends State<EventFormScreen> {
                     }
                   });
                 },
-                child: const Icon(Icons.close_rounded, size: 16, color: AppTheme.textMuted),
+                child: const Icon(
+                  Icons.close_rounded,
+                  size: 16,
+                  color: AppTheme.textMuted,
+                ),
               ),
           ],
         ),
@@ -527,19 +661,121 @@ class _EventFormScreenState extends State<EventFormScreen> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textDark),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.textDark,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(fontSize: 10, color: AppTheme.textMuted),
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: AppTheme.textMuted,
+                  ),
                 ),
               ],
             ),
           ),
-          Switch.adaptive(
-            value: value,
-            onChanged: onChanged,
+          Switch.adaptive(value: value, onChanged: onChanged),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPosterUploader() {
+    final existingUrl = _posterUrlController.text.trim();
+    final hasImage = _posterBytes != null || existingUrl.isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: double.infinity,
+          height: 170,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: const Color(0xFFF4F7FC),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: const Color(0xFFE2E8F0)),
+          ),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (_posterBytes != null)
+                Image.memory(_posterBytes!, fit: BoxFit.cover)
+              else if (existingUrl.isNotEmpty)
+                Image.network(
+                  existingUrl,
+                  fit: BoxFit.cover,
+                  errorBuilder: (context, error, stackTrace) =>
+                      _buildPosterPlaceholder(),
+                )
+              else
+                _buildPosterPlaceholder(),
+              if (hasImage)
+                Positioned(
+                  top: 8,
+                  right: 8,
+                  child: GestureDetector(
+                    onTap: _removePoster,
+                    child: Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: Colors.black.withOpacity(0.55),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.close_rounded,
+                        size: 16,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: () => _showPosterSourceDialog(),
+                icon: const Icon(Icons.upload_rounded, size: 18),
+                label: Text(hasImage ? 'Ganti Poster' : 'Upload Poster'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppTheme.primaryBlue,
+                  side: const BorderSide(color: Color(0xFFBFD3F2)),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 6),
+        const Text(
+          'Format JPG, PNG, atau WEBP. Ukuran maksimal 4 MB.',
+          style: TextStyle(fontSize: 10, color: AppTheme.textMuted),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPosterPlaceholder() {
+    return const Center(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.image_outlined, size: 36, color: Color(0xFF94A3B8)),
+          SizedBox(height: 6),
+          Text(
+            'Belum ada poster',
+            style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
           ),
         ],
       ),
@@ -576,7 +812,13 @@ class _EventFormScreenState extends State<EventFormScreen> {
               ),
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(20),
-                child: EventCover(event: _previewEvent, height: 160),
+                child: _posterBytes != null
+                    ? SizedBox(
+                        height: 160,
+                        width: double.infinity,
+                        child: Image.memory(_posterBytes!, fit: BoxFit.cover),
+                      )
+                    : EventCover(event: _previewEvent, height: 160),
               ),
             ),
             const SizedBox(height: 16),
@@ -585,9 +827,14 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 'Judul Kegiatan',
                 TextFormField(
                   controller: _titleController,
-                  style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.textDark,
+                  ),
                   textCapitalization: TextCapitalization.words,
-                  decoration: _inputDecoration(hint: 'Contoh: Futsal Cup UBSI Tegal'),
+                  decoration: _inputDecoration(
+                    hint: 'Contoh: Futsal Cup UBSI Tegal',
+                  ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Judul kegiatan wajib diisi';
@@ -599,7 +846,10 @@ class _EventFormScreenState extends State<EventFormScreen> {
               const SizedBox(height: 12),
               _labeled('Kategori', _buildCategorySelector()),
               const SizedBox(height: 12),
-              _labeled('Cabang Olahraga (bisa lebih dari satu)', _buildSportSelector()),
+              _labeled(
+                'Cabang Olahraga (bisa lebih dari satu)',
+                _buildSportSelector(),
+              ),
               const SizedBox(height: 6),
               const Text(
                 'Pilih satu atau lebih cabang olahraga. Kosongkan jika kegiatan umum.',
@@ -610,8 +860,13 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 'Lokasi',
                 TextFormField(
                   controller: _locationController,
-                  style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
-                  decoration: _inputDecoration(hint: 'Contoh: Kampus UBSI Tegal'),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.textDark,
+                  ),
+                  decoration: _inputDecoration(
+                    hint: 'Contoh: Kampus UBSI Tegal',
+                  ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Lokasi wajib diisi';
@@ -627,9 +882,16 @@ class _EventFormScreenState extends State<EventFormScreen> {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(child: _labeled('Jam Mulai', _buildTimeField(start: true))),
+                  Expanded(
+                    child: _labeled('Jam Mulai', _buildTimeField(start: true)),
+                  ),
                   const SizedBox(width: 12),
-                  Expanded(child: _labeled('Jam Selesai', _buildTimeField(start: false))),
+                  Expanded(
+                    child: _labeled(
+                      'Jam Selesai',
+                      _buildTimeField(start: false),
+                    ),
+                  ),
                 ],
               ),
               const SizedBox(height: 8),
@@ -643,28 +905,28 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 'Deskripsi',
                 TextFormField(
                   controller: _descriptionController,
-                  style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.textDark,
+                  ),
                   maxLines: 4,
                   textCapitalization: TextCapitalization.sentences,
-                  decoration: _inputDecoration(hint: 'Jelaskan detail kegiatan...'),
+                  decoration: _inputDecoration(
+                    hint: 'Jelaskan detail kegiatan...',
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
-              _labeled(
-                'URL Poster (opsional)',
-                TextFormField(
-                  controller: _posterUrlController,
-                  style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
-                  keyboardType: TextInputType.url,
-                  decoration: _inputDecoration(hint: 'https://...'),
-                ),
-              ),
+              _labeled('Poster Kegiatan (opsional)', _buildPosterUploader()),
               const SizedBox(height: 12),
               _labeled(
                 'Link Pendaftaran / Info (opsional)',
                 TextFormField(
                   controller: _registrationUrlController,
-                  style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.textDark,
+                  ),
                   keyboardType: TextInputType.url,
                   decoration: _inputDecoration(hint: 'https://...'),
                 ),
@@ -685,17 +947,25 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primaryBlue,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
                 ),
                 child: _isLoading
                     ? const SizedBox(
                         height: 22,
                         width: 22,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2.5,
+                        ),
                       )
                     : Text(
                         _isEdit ? 'Simpan Perubahan' : 'Simpan Kegiatan',
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
               ),
             ),

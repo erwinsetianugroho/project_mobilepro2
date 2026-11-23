@@ -118,12 +118,16 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openForm(),
-        backgroundColor: AppTheme.primaryBlue,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Tambah Kegiatan', style: TextStyle(fontWeight: FontWeight.bold)),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 110),
+        child: FloatingActionButton.extended(
+          onPressed: () => _openForm(),
+          backgroundColor: AppTheme.primaryBlue,
+          foregroundColor: Colors.white,
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('Tambah Kegiatan', style: TextStyle(fontWeight: FontWeight.bold)),
+        ),
       ),
       body: RefreshIndicator(
         onRefresh: _loadEvents,
@@ -133,7 +137,7 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
             : _events.isEmpty
                 ? ListView(
                     physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                    padding: const EdgeInsets.all(32),
+                    padding: const EdgeInsets.fromLTRB(32, 32, 32, 180),
                     children: const [
                       SizedBox(height: 80),
                       Icon(Icons.emoji_events_outlined, size: 64, color: AppTheme.textMuted),
@@ -152,7 +156,7 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
                     ],
                   )
                 : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 180),
                     physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
                     itemCount: _events.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 12),

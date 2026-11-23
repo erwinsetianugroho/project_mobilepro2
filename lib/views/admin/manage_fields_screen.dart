@@ -96,12 +96,16 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => _openForm(),
-        backgroundColor: AppTheme.primaryBlue,
-        foregroundColor: Colors.white,
-        icon: const Icon(Icons.add_rounded),
-        label: const Text('Tambah Lapangan', style: TextStyle(fontWeight: FontWeight.bold)),
+      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(bottom: 110),
+        child: FloatingActionButton.extended(
+          onPressed: () => _openForm(),
+          backgroundColor: AppTheme.primaryBlue,
+          foregroundColor: Colors.white,
+          icon: const Icon(Icons.add_rounded),
+          label: const Text('Tambah Lapangan', style: TextStyle(fontWeight: FontWeight.bold)),
+        ),
       ),
       body: RefreshIndicator(
         onRefresh: _loadFields,
@@ -111,7 +115,7 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
             : _fields.isEmpty
                 ? ListView(
                     physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                    padding: const EdgeInsets.all(32),
+                    padding: const EdgeInsets.fromLTRB(32, 32, 32, 180),
                     children: const [
                       SizedBox(height: 80),
                       Icon(Icons.stadium_outlined, size: 64, color: AppTheme.textMuted),
@@ -131,7 +135,7 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
                   )
                 : ListView.separated(
                     physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 100),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 180),
                     itemCount: _fields.length,
                     separatorBuilder: (_, __) => const SizedBox(height: 12),
                     itemBuilder: (context, index) => _buildFieldCard(_fields[index]),
