@@ -27,14 +27,90 @@ class AdminMainNavigation extends StatefulWidget {
   State<AdminMainNavigation> createState() => _AdminMainNavigationState();
 }
 
+class _AdminNavTheme {
+  final Color accent;
+  final Color accentDark;
+  final Color onAccent;
+  final Color barTop;
+  final Color barMiddle;
+  final Color barBottom;
+  final Color glow;
+  final Color inactive;
+  final Color borderTop;
+  final Color borderMid;
+  final Color borderBottom;
+
+  const _AdminNavTheme({
+    required this.accent,
+    required this.accentDark,
+    required this.onAccent,
+    required this.barTop,
+    required this.barMiddle,
+    required this.barBottom,
+    required this.glow,
+    required this.inactive,
+    required this.borderTop,
+    required this.borderMid,
+    required this.borderBottom,
+  });
+}
+
 class _AdminMainNavigationState extends State<AdminMainNavigation>
     with SingleTickerProviderStateMixin {
-  static const _navTop = Color(0xEE1B2735);
-  static const _navMiddle = Color(0xEE121C28);
-  static const _navBottom = Color(0xEE0A111A);
-  static const _floatingCard = Color(0xFFBFC9D1);
-  static const _activeIcon = Color(0xFF0A111A);
-  static const _inactive = Color(0xFFA8B6C5);
+  static const List<_AdminNavTheme> _themes = [
+    _AdminNavTheme(
+      accent: Color(0xFF60A5FA),
+      accentDark: Color(0xFF2563EB),
+      onAccent: Color(0xFF06182E),
+      barTop: Color(0xEE1B2B44),
+      barMiddle: Color(0xEE101E33),
+      barBottom: Color(0xEE081426),
+      glow: Color(0xFF3B82F6),
+      inactive: Color(0xFFA8B6C5),
+      borderTop: Color(0x667DA6D9),
+      borderMid: Color(0x337DA6D9),
+      borderBottom: Color(0x667DA6D9),
+    ),
+    _AdminNavTheme(
+      accent: Color(0xFF34D399),
+      accentDark: Color(0xFF059669),
+      onAccent: Color(0xFF052E22),
+      barTop: Color(0xEE14302B),
+      barMiddle: Color(0xEE0E221F),
+      barBottom: Color(0xEE071614),
+      glow: Color(0xFF10B981),
+      inactive: Color(0xFF9DBDB2),
+      borderTop: Color(0x666EE7B7),
+      borderMid: Color(0x336EE7B7),
+      borderBottom: Color(0x666EE7B7),
+    ),
+    _AdminNavTheme(
+      accent: Color(0xFFFBBF24),
+      accentDark: Color(0xFFD97706),
+      onAccent: Color(0xFF2B1600),
+      barTop: Color(0xEE2C2413),
+      barMiddle: Color(0xEE1F190C),
+      barBottom: Color(0xEE120F07),
+      glow: Color(0xFFF59E0B),
+      inactive: Color(0xFFC5B18A),
+      borderTop: Color(0x66FCD34D),
+      borderMid: Color(0x33FCD34D),
+      borderBottom: Color(0x66FCD34D),
+    ),
+    _AdminNavTheme(
+      accent: Color(0xFF22D3EE),
+      accentDark: Color(0xFF0891B2),
+      onAccent: Color(0xFF062A33),
+      barTop: Color(0xEE0E2A31),
+      barMiddle: Color(0xEE0A2026),
+      barBottom: Color(0xEE061418),
+      glow: Color(0xFF06B6D4),
+      inactive: Color(0xFF9DBCC4),
+      borderTop: Color(0x6667E8F9),
+      borderMid: Color(0x3367E8F9),
+      borderBottom: Color(0x6667E8F9),
+    ),
+  ];
 
   static const double _containerHeight = 104;
   static const double _notchRadius = 33;
@@ -172,9 +248,11 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
                 return AnimatedBuilder(
                   animation: _notchController,
                   builder: (context, _) {
-                    final notchX = centerFor(
-                      _notchController.value.clamp(0.0, 3.0).toDouble(),
-                    );
+                    final notchValue = _notchController.value
+                        .clamp(0.0, 3.0)
+                        .toDouble();
+                    final theme = _themes[_currentIndex];
+                    final notchX = centerFor(notchValue);
 
                     return Stack(
                       clipBehavior: Clip.none,
@@ -202,17 +280,32 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
                                     child: Stack(
                                       fit: StackFit.expand,
                                       children: [
-                                        const DecoratedBox(
+                                        DecoratedBox(
                                           decoration: BoxDecoration(
                                             gradient: LinearGradient(
                                               begin: Alignment.topCenter,
                                               end: Alignment.bottomCenter,
                                               colors: [
-                                                _navTop,
-                                                _navMiddle,
-                                                _navBottom,
+                                                theme.barTop,
+                                                theme.barMiddle,
+                                                theme.barBottom,
                                               ],
-                                              stops: [0, 0.5, 1],
+                                              stops: const [0, 0.5, 1],
+                                            ),
+                                          ),
+                                        ),
+                                        DecoratedBox(
+                                          decoration: BoxDecoration(
+                                            gradient: RadialGradient(
+                                              center: const Alignment(
+                                                -0.3,
+                                                -1.05,
+                                              ),
+                                              radius: 1.1,
+                                              colors: [
+                                                theme.glow.withOpacity(0.30),
+                                                theme.glow.withOpacity(0),
+                                              ],
                                             ),
                                           ),
                                         ),
@@ -241,6 +334,9 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
                                     notchRadius: _notchRadius,
                                     notchCenterY: _cardCenterY,
                                     notchCenterX: notchX,
+                                    borderTop: theme.borderTop,
+                                    borderMid: theme.borderMid,
+                                    borderBottom: theme.borderBottom,
                                   ),
                                 ),
                               ),
@@ -252,7 +348,9 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
                                   child: Row(
                                     children: [
                                       for (var i = 0; i < _navIcons.length; i++)
-                                        Expanded(child: _buildNavItem(i)),
+                                        Expanded(
+                                          child: _buildNavItem(i, theme),
+                                        ),
                                     ],
                                   ),
                                 ),
@@ -270,7 +368,7 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
                               label: _navLabels[_currentIndex],
                               selected: true,
                               button: true,
-                              child: _buildFloatingIcon(),
+                              child: _buildFloatingIcon(theme),
                             ),
                           ),
                         ),
@@ -286,11 +384,27 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
     );
   }
 
-  Widget _buildFloatingIcon() {
+  Widget _buildFloatingIcon(_AdminNavTheme theme) {
     return Container(
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: _floatingCard,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [theme.accent, theme.accentDark],
+        ),
+        border: Border.all(
+          color: const Color(0xFFFFFFFF).withOpacity(0.28),
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: theme.accent.withOpacity(0.38),
+            blurRadius: 18,
+            spreadRadius: 1,
+            offset: const Offset(0, 7),
+          ),
+        ],
       ),
       child: Center(
         child: AnimatedSwitcher(
@@ -304,7 +418,7 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
           child: Icon(
             _navIcons[_currentIndex],
             key: ValueKey(_currentIndex),
-            color: _activeIcon,
+            color: theme.onAccent,
             size: _activeIconSize,
           ),
         ),
@@ -312,7 +426,7 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
     );
   }
 
-  Widget _buildNavItem(int index) {
+  Widget _buildNavItem(int index, _AdminNavTheme theme) {
     final isSelected = _currentIndex == index;
     return Semantics(
       label: _navLabels[index],
@@ -333,7 +447,7 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
                 scale: isSelected ? 0.7 : 1,
                 duration: const Duration(milliseconds: 180),
                 curve: Curves.easeOut,
-                child: Icon(_navIcons[index], size: 26, color: _inactive),
+                child: Icon(_navIcons[index], size: 26, color: theme.inactive),
               ),
             ),
           ),
@@ -484,11 +598,17 @@ class _NavBarBorderPainter extends CustomPainter {
   final double notchRadius;
   final double notchCenterY;
   final double notchCenterX;
+  final Color borderTop;
+  final Color borderMid;
+  final Color borderBottom;
 
   const _NavBarBorderPainter({
     required this.notchRadius,
     required this.notchCenterY,
     required this.notchCenterX,
+    required this.borderTop,
+    required this.borderMid,
+    required this.borderBottom,
   });
 
   @override
@@ -502,11 +622,11 @@ class _NavBarBorderPainter extends CustomPainter {
     final borderPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4
-      ..shader = const LinearGradient(
+      ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(0x4D9FB6CE), Color(0x267A8EA3), Color(0x4D7A8EA3)],
-        stops: [0, 0.55, 1],
+        colors: [borderTop, borderMid, borderBottom],
+        stops: const [0, 0.55, 1],
       ).createShader(Offset.zero & size);
     canvas.drawPath(path, borderPaint);
   }
@@ -515,6 +635,9 @@ class _NavBarBorderPainter extends CustomPainter {
   bool shouldRepaint(covariant _NavBarBorderPainter oldDelegate) {
     return oldDelegate.notchRadius != notchRadius ||
         oldDelegate.notchCenterY != notchCenterY ||
-        oldDelegate.notchCenterX != notchCenterX;
+        oldDelegate.notchCenterX != notchCenterX ||
+        oldDelegate.borderTop != borderTop ||
+        oldDelegate.borderMid != borderMid ||
+        oldDelegate.borderBottom != borderBottom;
   }
 }

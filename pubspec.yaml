@@ -79,6 +79,8 @@ flutter:
   assets:
    - .env
    - "lib/assets/images/lap bsi.jpg"
+   - lib/assets/images/login_bg.jpg
+   - "lib/assets/images/Field (5).jpg"
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
