@@ -27,12 +27,38 @@ class MainNavigation extends StatefulWidget {
   State<MainNavigation> createState() => _MainNavigationState();
 }
 
+class _NavTheme {
+  final Color accent;
+  final Color accentDark;
+  final Color onAccent;
+  final Color barTop;
+  final Color barMiddle;
+  final Color barBottom;
+  final Color glow;
+  final Color inactive;
+  final Color shadow;
+  final Color borderTop;
+  final Color borderMid;
+  final Color borderBottom;
+
+  const _NavTheme({
+    required this.accent,
+    required this.accentDark,
+    required this.onAccent,
+    required this.barTop,
+    required this.barMiddle,
+    required this.barBottom,
+    required this.glow,
+    required this.inactive,
+    required this.shadow,
+    required this.borderTop,
+    required this.borderMid,
+    required this.borderBottom,
+  });
+}
+
 class _MainNavigationState extends State<MainNavigation>
     with SingleTickerProviderStateMixin {
-  static const _accent = Color(0xFF3A86FF);
-  static const _accentDark = Color(0xFF3A86FF);
-  static const _inactive = Color(0xFF5B7296);
-
   static const double _containerHeight = 104;
 
   static const double _notchRadius = 33;
@@ -47,6 +73,21 @@ class _MainNavigationState extends State<MainNavigation>
     Icons.emoji_events_rounded,
     Icons.person_rounded,
   ];
+
+  static const _NavTheme _liquidGlassTheme = _NavTheme(
+    accent: Color(0xD90B5ED7),
+    accentDark: Color(0xCC00B4DB),
+    onAccent: Color(0xFFFFFFFF),
+    barTop: Color(0x5CEBF4FF),
+    barMiddle: Color(0x2EEAF4FF),
+    barBottom: Color(0x4DD6E8FA),
+    glow: Color(0x99FFFFFF),
+    inactive: Color(0xD90B5ED7),
+    shadow: Color(0xFF0B5ED7),
+    borderTop: Color(0xF2FFFFFF),
+    borderMid: Color(0x8CFFFFFF),
+    borderBottom: Color(0xBFADD2F7),
+  );
 
   int _currentIndex = 0;
 
@@ -118,9 +159,11 @@ class _MainNavigationState extends State<MainNavigation>
               return AnimatedBuilder(
                 animation: _notchController,
                 builder: (context, _) {
-                  final notchX = centerFor(
-                    _notchController.value.clamp(0.0, 3.0).toDouble(),
-                  );
+                  final notchValue = _notchController.value
+                      .clamp(0.0, 3.0)
+                      .toDouble();
+                  const theme = _liquidGlassTheme;
+                  final notchX = centerFor(notchValue);
 
                   return Stack(
                     clipBehavior: Clip.none,
@@ -139,6 +182,7 @@ class _MainNavigationState extends State<MainNavigation>
                                   notchRadius: _notchRadius,
                                   notchCenterY: _cardCenterY,
                                   notchCenterX: notchX,
+                                  shadowColor: theme.shadow,
                                 ),
                               ),
                             ),
@@ -151,47 +195,49 @@ class _MainNavigationState extends State<MainNavigation>
                                 ),
                                 child: BackdropFilter(
                                   filter: ImageFilter.blur(
-                                    sigmaX: 28,
-                                    sigmaY: 28,
+                                    sigmaX: 18,
+                                    sigmaY: 18,
                                   ),
                                   child: Stack(
                                     fit: StackFit.expand,
                                     children: [
-                                      const DecoratedBox(
+                                      DecoratedBox(
                                         decoration: BoxDecoration(
                                           gradient: LinearGradient(
                                             begin: Alignment.topCenter,
                                             end: Alignment.bottomCenter,
                                             colors: [
-                                              Color(0x54FFFFFF),
-                                              Color(0x4DC2D8F2),
-                                              Color(0x59A9C7E8),
+                                              theme.barTop,
+                                              theme.barMiddle,
+                                              theme.barBottom,
                                             ],
                                             stops: [0, 0.5, 1],
                                           ),
                                         ),
                                       ),
-                                      const DecoratedBox(
+                                      DecoratedBox(
                                         decoration: BoxDecoration(
                                           gradient: RadialGradient(
                                             center: Alignment(-0.25, -1.05),
                                             radius: 1.05,
                                             colors: [
-                                              Color(0xA6FFFFFF),
-                                              Color(0x00FFFFFF),
+                                              theme.glow,
+                                              theme.glow.withValues(alpha: 0),
                                             ],
                                           ),
                                         ),
                                       ),
-                                      const DecoratedBox(
+                                      DecoratedBox(
                                         decoration: BoxDecoration(
                                           gradient: LinearGradient(
                                             begin: Alignment.topCenter,
                                             end: Alignment.bottomCenter,
                                             colors: [
-                                              Color(0x00FFFFFF),
-                                              Color(0x00FFFFFF),
-                                              Color(0x332B6CB0),
+                                              const Color(0x00FFFFFF),
+                                              const Color(0x00FFFFFF),
+                                              theme.shadow.withValues(
+                                                alpha: 0.14,
+                                              ),
                                             ],
                                             stops: [0, 0.62, 1],
                                           ),
@@ -208,6 +254,9 @@ class _MainNavigationState extends State<MainNavigation>
                                   notchRadius: _notchRadius,
                                   notchCenterY: _cardCenterY,
                                   notchCenterX: notchX,
+                                  borderTop: theme.borderTop,
+                                  borderMid: theme.borderMid,
+                                  borderBottom: theme.borderBottom,
                                 ),
                               ),
                             ),
@@ -219,7 +268,7 @@ class _MainNavigationState extends State<MainNavigation>
                                 child: Row(
                                   children: [
                                     for (var i = 0; i < _navIcons.length; i++)
-                                      Expanded(child: _buildNavItem(i)),
+                                      Expanded(child: _buildNavItem(i, theme)),
                                   ],
                                 ),
                               ),
@@ -232,7 +281,7 @@ class _MainNavigationState extends State<MainNavigation>
                         bottom: _navBarHeight - _cardCenterY - _cardRadius,
                         width: _cardDiameter,
                         height: _cardDiameter,
-                        child: IgnorePointer(child: _buildFloatingIcon()),
+                        child: IgnorePointer(child: _buildFloatingIcon(theme)),
                       ),
                     ],
                   );
@@ -245,73 +294,86 @@ class _MainNavigationState extends State<MainNavigation>
     );
   }
 
-  Widget _buildFloatingIcon() {
+  Widget _buildFloatingIcon(_NavTheme theme) {
     return Container(
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [_accent, _accentDark],
-        ),
-        border: Border.all(color: const Color(0x99FFFFFF), width: 1.4),
-        boxShadow: const [
+        boxShadow: [
           BoxShadow(
-            color: Color(0x4D3A86FF),
+            color: theme.shadow.withValues(alpha: 0.30),
             blurRadius: 20,
-            spreadRadius: 2,
-            offset: Offset(0, 9),
+            spreadRadius: 1,
+            offset: const Offset(0, 8),
           ),
-          BoxShadow(
-            color: Color(0x1F000000),
+          const BoxShadow(
+            color: Color(0x1A000000),
             blurRadius: 6,
             offset: Offset(0, 2),
           ),
         ],
       ),
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          const DecoratedBox(
+      child: ClipOval(
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
+          child: Container(
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              gradient: RadialGradient(
-                center: Alignment(-0.4, -0.7),
-                radius: 0.95,
-                colors: [Color(0x8CFFFFFF), Color(0x00FFFFFF)],
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [theme.accent, theme.accentDark],
+              ),
+              border: Border.all(
+                color: Colors.white.withValues(alpha: 0.72),
+                width: 1.4,
               ),
             ),
-          ),
-          Center(
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 220),
-              transitionBuilder: (child, animation) {
-                return ScaleTransition(
-                  scale: animation,
-                  child: FadeTransition(opacity: animation, child: child),
-                );
-              },
-              child: Icon(
-                _navIcons[_currentIndex],
-                key: ValueKey(_currentIndex),
-                color: Colors.white,
-                size: _activeIconSize,
-                shadows: const [
-                  Shadow(
-                    color: Color(0x40000000),
-                    blurRadius: 6,
-                    offset: Offset(0, 1),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: RadialGradient(
+                      center: Alignment(-0.4, -0.7),
+                      radius: 0.95,
+                      colors: [Color(0x8CFFFFFF), Color(0x00FFFFFF)],
+                    ),
                   ),
-                ],
-              ),
+                ),
+                Center(
+                  child: AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    transitionBuilder: (child, animation) {
+                      return ScaleTransition(
+                        scale: animation,
+                        child: FadeTransition(opacity: animation, child: child),
+                      );
+                    },
+                    child: Icon(
+                      _navIcons[_currentIndex],
+                      key: ValueKey(_currentIndex),
+                      color: theme.onAccent,
+                      size: _activeIconSize,
+                      shadows: const [
+                        Shadow(
+                          color: Color(0x40000000),
+                          blurRadius: 6,
+                          offset: Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _buildNavItem(int index) {
+  Widget _buildNavItem(int index, _NavTheme theme) {
     final isSelected = _currentIndex == index;
     return GestureDetector(
       onTap: () => _selectTab(index),
@@ -328,7 +390,7 @@ class _MainNavigationState extends State<MainNavigation>
               scale: isSelected ? 0.7 : 1,
               duration: const Duration(milliseconds: 180),
               curve: Curves.easeOut,
-              child: Icon(_navIcons[index], size: 26, color: _inactive),
+              child: Icon(_navIcons[index], size: 26, color: theme.inactive),
             ),
           ),
         ),
@@ -478,11 +540,13 @@ class _NavBarShadowPainter extends CustomPainter {
   final double notchRadius;
   final double notchCenterY;
   final double notchCenterX;
+  final Color shadowColor;
 
   const _NavBarShadowPainter({
     required this.notchRadius,
     required this.notchCenterY,
     required this.notchCenterX,
+    required this.shadowColor,
   });
 
   @override
@@ -494,10 +558,10 @@ class _NavBarShadowPainter extends CustomPainter {
       notchCenterX: notchCenterX,
     );
     final tightShadow = Paint()
-      ..color = const Color(0x1F2B6CB0)
+      ..color = shadowColor.withOpacity(0.16)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
     final softShadow = Paint()
-      ..color = const Color(0x1A2B6CB0)
+      ..color = shadowColor.withOpacity(0.12)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 28);
     canvas.save();
     canvas.translate(0, 3);
@@ -513,7 +577,8 @@ class _NavBarShadowPainter extends CustomPainter {
   bool shouldRepaint(covariant _NavBarShadowPainter oldDelegate) {
     return oldDelegate.notchRadius != notchRadius ||
         oldDelegate.notchCenterY != notchCenterY ||
-        oldDelegate.notchCenterX != notchCenterX;
+        oldDelegate.notchCenterX != notchCenterX ||
+        oldDelegate.shadowColor != shadowColor;
   }
 }
 
@@ -521,11 +586,17 @@ class _NavBarBorderPainter extends CustomPainter {
   final double notchRadius;
   final double notchCenterY;
   final double notchCenterX;
+  final Color borderTop;
+  final Color borderMid;
+  final Color borderBottom;
 
   const _NavBarBorderPainter({
     required this.notchRadius,
     required this.notchCenterY,
     required this.notchCenterX,
+    required this.borderTop,
+    required this.borderMid,
+    required this.borderBottom,
   });
 
   @override
@@ -539,11 +610,11 @@ class _NavBarBorderPainter extends CustomPainter {
     final borderPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.4
-      ..shader = const LinearGradient(
+      ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: [Color(0xFFFFFFFF), Color(0x8CFFFFFF), Color(0xE6A9C2DF)],
-        stops: [0, 0.55, 1],
+        colors: [borderTop, borderMid, borderBottom],
+        stops: const [0, 0.55, 1],
       ).createShader(Offset.zero & size);
     canvas.drawPath(path, borderPaint);
   }
@@ -552,6 +623,9 @@ class _NavBarBorderPainter extends CustomPainter {
   bool shouldRepaint(covariant _NavBarBorderPainter oldDelegate) {
     return oldDelegate.notchRadius != notchRadius ||
         oldDelegate.notchCenterY != notchCenterY ||
-        oldDelegate.notchCenterX != notchCenterX;
+        oldDelegate.notchCenterX != notchCenterX ||
+        oldDelegate.borderTop != borderTop ||
+        oldDelegate.borderMid != borderMid ||
+        oldDelegate.borderBottom != borderBottom;
   }
 }
