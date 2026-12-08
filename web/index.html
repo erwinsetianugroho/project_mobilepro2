@@ -31,6 +31,32 @@
 
   <title>ubsi_sport</title>
   <link rel="manifest" href="manifest.json">
+  <style>
+    /* Sembunyikan ikon bawaan browser (Edge/WebKit) agar ikon mata password hanya tampil 1 dari Flutter */
+    flutter-view input::-ms-reveal,
+    input::-ms-reveal {
+      display: none !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+
+    flutter-view input::-ms-clear,
+    input::-ms-clear {
+      display: none !important;
+    }
+
+    input::-webkit-contacts-auto-fill-button {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+
+    input::-webkit-credentials-auto-fill-button {
+      display: none !important;
+      visibility: hidden !important;
+      pointer-events: none !important;
+    }
+  </style>
 </head>
 <body>
   <!--

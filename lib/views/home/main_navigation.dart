@@ -74,19 +74,27 @@ class _MainNavigationState extends State<MainNavigation>
     Icons.person_rounded,
   ];
 
-  static const _NavTheme _liquidGlassTheme = _NavTheme(
-    accent: Color(0xD90B5ED7),
-    accentDark: Color(0xCC00B4DB),
+  static const List<String> _navLabels = [
+    'Beranda',
+    'Pesanan',
+    'Turnamen',
+    'Profil',
+  ];
+
+  // Satu tema biru soft, selaras dengan kombinasi warna halaman beranda.
+  static const _NavTheme _theme = _NavTheme(
+    accent: Color(0xD987C9FF),
+    accentDark: Color(0xE60D6EFD),
     onAccent: Color(0xFFFFFFFF),
-    barTop: Color(0x5CEBF4FF),
-    barMiddle: Color(0x2EEAF4FF),
-    barBottom: Color(0x4DD6E8FA),
-    glow: Color(0x99FFFFFF),
-    inactive: Color(0xD90B5ED7),
-    shadow: Color(0xFF0B5ED7),
-    borderTop: Color(0xF2FFFFFF),
-    borderMid: Color(0x8CFFFFFF),
-    borderBottom: Color(0xBFADD2F7),
+    barTop: Color(0x700D3C6E),
+    barMiddle: Color(0x4D0E2544),
+    barBottom: Color(0x66061326),
+    glow: Color(0x5987C9FF),
+    inactive: Color(0xF0E6F0FF),
+    shadow: Color(0xFF061326),
+    borderTop: Color(0xE6C7E5FF),
+    borderMid: Color(0x6696D9FF),
+    borderBottom: Color(0x9987C9FF),
   );
 
   int _currentIndex = 0;
@@ -162,7 +170,7 @@ class _MainNavigationState extends State<MainNavigation>
                   final notchValue = _notchController.value
                       .clamp(0.0, 3.0)
                       .toDouble();
-                  const theme = _liquidGlassTheme;
+                  const theme = _theme;
                   final notchX = centerFor(notchValue);
 
                   return Stack(
@@ -195,8 +203,8 @@ class _MainNavigationState extends State<MainNavigation>
                                 ),
                                 child: BackdropFilter(
                                   filter: ImageFilter.blur(
-                                    sigmaX: 18,
-                                    sigmaY: 18,
+                                    sigmaX: 12,
+                                    sigmaY: 12,
                                   ),
                                   child: Stack(
                                     fit: StackFit.expand,
@@ -295,77 +303,88 @@ class _MainNavigationState extends State<MainNavigation>
   }
 
   Widget _buildFloatingIcon(_NavTheme theme) {
-    return Container(
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        boxShadow: [
-          BoxShadow(
-            color: theme.shadow.withValues(alpha: 0.30),
-            blurRadius: 20,
-            spreadRadius: 1,
-            offset: const Offset(0, 8),
-          ),
-          const BoxShadow(
-            color: Color(0x1A000000),
-            blurRadius: 6,
-            offset: Offset(0, 2),
-          ),
-        ],
-      ),
+    return CustomPaint(
+      painter: _FloatingGlassShadowPainter(shadowColor: theme.accent),
       child: ClipOval(
         child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: Container(
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [theme.accent, theme.accentDark],
-              ),
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.72),
-                width: 1.4,
-              ),
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: CustomPaint(
+            foregroundPainter: _FloatingGlassBorderPainter(
+              borderTop: theme.borderTop,
+              borderMid: theme.borderMid,
+              borderBottom: theme.borderBottom,
             ),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      center: Alignment(-0.4, -0.7),
-                      radius: 0.95,
-                      colors: [Color(0x8CFFFFFF), Color(0x00FFFFFF)],
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    theme.accent,
+                    theme.accent.withValues(alpha: 0.58),
+                    theme.accentDark,
+                  ],
+                  stops: const [0.0, 0.5, 1.0],
+                ),
+              ),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  const DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: RadialGradient(
+                        center: Alignment(-0.5, -0.75),
+                        radius: 0.78,
+                        colors: [Color(0x66FFFFFF), Color(0x00FFFFFF)],
+                      ),
                     ),
                   ),
-                ),
-                Center(
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
-                    transitionBuilder: (child, animation) {
-                      return ScaleTransition(
-                        scale: animation,
-                        child: FadeTransition(opacity: animation, child: child),
-                      );
-                    },
-                    child: Icon(
-                      _navIcons[_currentIndex],
-                      key: ValueKey(_currentIndex),
-                      color: theme.onAccent,
-                      size: _activeIconSize,
-                      shadows: const [
-                        Shadow(
-                          color: Color(0x40000000),
-                          blurRadius: 6,
-                          offset: Offset(0, 1),
-                        ),
-                      ],
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [
+                          const Color(0x00FFFFFF),
+                          const Color(0x00FFFFFF),
+                          theme.shadow.withValues(alpha: 0.06),
+                        ],
+                        stops: const [0.0, 0.65, 1.0],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  Center(
+                    child: AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 220),
+                      transitionBuilder: (child, animation) {
+                        return ScaleTransition(
+                          scale: animation,
+                          child: FadeTransition(
+                            opacity: animation,
+                            child: child,
+                          ),
+                        );
+                      },
+                      child: Icon(
+                        _navIcons[_currentIndex],
+                        key: ValueKey(_currentIndex),
+                        color: theme.onAccent,
+                        size: _activeIconSize,
+                        shadows: const [
+                          Shadow(
+                            color: Color(0x80040D1A),
+                            blurRadius: 6,
+                            offset: Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -381,17 +400,68 @@ class _MainNavigationState extends State<MainNavigation>
       child: SizedBox(
         height: _navBarHeight,
         child: Center(
-          child: AnimatedOpacity(
-            opacity: isSelected ? 0 : 1,
-            duration: isSelected
-                ? Duration.zero
-                : const Duration(milliseconds: 180),
-            child: AnimatedScale(
-              scale: isSelected ? 0.7 : 1,
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOut,
-              child: Icon(_navIcons[index], size: 26, color: theme.inactive),
-            ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              SizedBox(
+                height: 26,
+                child: Center(
+                  child: AnimatedOpacity(
+                    opacity: isSelected ? 0 : 1,
+                    duration: isSelected
+                        ? Duration.zero
+                        : const Duration(milliseconds: 180),
+                    child: AnimatedScale(
+                      scale: isSelected ? 0.7 : 1,
+                      duration: const Duration(milliseconds: 180),
+                      curve: Curves.easeOut,
+                      child: Icon(
+                        _navIcons[index],
+                        size: 24,
+                        color: theme.inactive,
+                        shadows: const [
+                          Shadow(
+                            color: Color(0x73040D1A),
+                            blurRadius: 5,
+                            offset: Offset(0, 1),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 2),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    _navLabels[index],
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 8.5,
+                      height: 1.1,
+                      fontWeight: isSelected
+                          ? FontWeight.w800
+                          : FontWeight.w600,
+                      color: isSelected
+                          ? Colors.white
+                          : theme.inactive.withValues(alpha: 0.72),
+                      letterSpacing: 0.1,
+                      shadows: const [
+                        Shadow(
+                          color: Color(0x73040D1A),
+                          blurRadius: 4,
+                          offset: Offset(0, 1),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -557,12 +627,18 @@ class _NavBarShadowPainter extends CustomPainter {
       notchCenterY: notchCenterY,
       notchCenterX: notchCenterX,
     );
+    final outerClip = Path()
+      ..addRect((Offset.zero & size).inflate(48))
+      ..addPath(path, Offset.zero)
+      ..fillType = PathFillType.evenOdd;
     final tightShadow = Paint()
-      ..color = shadowColor.withOpacity(0.16)
+      ..color = shadowColor.withOpacity(0.14)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
     final softShadow = Paint()
-      ..color = shadowColor.withOpacity(0.12)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 28);
+      ..color = shadowColor.withOpacity(0.10)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 26);
+    canvas.save();
+    canvas.clipPath(outerClip);
     canvas.save();
     canvas.translate(0, 3);
     canvas.drawPath(path, tightShadow);
@@ -570,6 +646,7 @@ class _NavBarShadowPainter extends CustomPainter {
     canvas.save();
     canvas.translate(0, 8);
     canvas.drawPath(path, softShadow);
+    canvas.restore();
     canvas.restore();
   }
 
@@ -607,16 +684,31 @@ class _NavBarBorderPainter extends CustomPainter {
       notchCenterY: notchCenterY,
       notchCenterX: notchCenterX,
     );
-    final borderPaint = Paint()
+    final rect = Offset.zero & size;
+    final innerHighlightPaint = Paint()
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4
+      ..strokeWidth = 2.6
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [borderTop, borderMid, borderBottom],
         stops: const [0, 0.55, 1],
-      ).createShader(Offset.zero & size);
-    canvas.drawPath(path, borderPaint);
+      ).createShader(rect);
+    canvas.save();
+    canvas.clipPath(path);
+    canvas.drawPath(path, innerHighlightPaint);
+    canvas.restore();
+
+    final outerRimPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5
+      ..shader = const LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [Color(0x80061326), Color(0x591E3A5F), Color(0x8C061326)],
+        stops: [0, 0.55, 1],
+      ).createShader(rect);
+    canvas.drawPath(path, outerRimPaint);
   }
 
   @override
@@ -627,5 +719,100 @@ class _NavBarBorderPainter extends CustomPainter {
         oldDelegate.borderTop != borderTop ||
         oldDelegate.borderMid != borderMid ||
         oldDelegate.borderBottom != borderBottom;
+  }
+}
+
+class _FloatingGlassBorderPainter extends CustomPainter {
+  final Color borderTop;
+  final Color borderMid;
+  final Color borderBottom;
+
+  const _FloatingGlassBorderPainter({
+    required this.borderTop,
+    required this.borderMid,
+    required this.borderBottom,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final circlePath = Path()..addOval(rect);
+
+    final innerHighlightPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.6
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [borderTop, borderMid, borderBottom],
+        stops: const [0.0, 0.55, 1.0],
+      ).createShader(rect);
+    canvas.save();
+    canvas.clipPath(circlePath);
+    canvas.drawCircle(rect.center, size.shortestSide / 2, innerHighlightPaint);
+    canvas.restore();
+
+    const outerStroke = 1.4;
+    final outerRimPaint = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = outerStroke
+      ..shader = const LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [Color(0x80061326), Color(0x591E3A5F), Color(0x8C061326)],
+        stops: [0.0, 0.55, 1.0],
+      ).createShader(rect);
+    canvas.drawCircle(
+      rect.center,
+      (size.shortestSide - outerStroke) / 2,
+      outerRimPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant _FloatingGlassBorderPainter oldDelegate) {
+    return oldDelegate.borderTop != borderTop ||
+        oldDelegate.borderMid != borderMid ||
+        oldDelegate.borderBottom != borderBottom;
+  }
+}
+
+class _FloatingGlassShadowPainter extends CustomPainter {
+  final Color shadowColor;
+
+  const _FloatingGlassShadowPainter({required this.shadowColor});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    final circlePath = Path()..addOval(rect);
+    final outerClip = Path()
+      ..addRect(rect.inflate(40))
+      ..addOval(rect)
+      ..fillType = PathFillType.evenOdd;
+
+    final ambientShadow = Paint()
+      ..color = const Color(0x14000000)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+    final softShadow = Paint()
+      ..color = shadowColor.withValues(alpha: 0.16)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16);
+
+    canvas.save();
+    canvas.clipPath(outerClip);
+    canvas.save();
+    canvas.translate(0, 6);
+    canvas.drawPath(circlePath, softShadow);
+    canvas.restore();
+    canvas.save();
+    canvas.translate(0, 2);
+    canvas.drawPath(circlePath, ambientShadow);
+    canvas.restore();
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(covariant _FloatingGlassShadowPainter oldDelegate) {
+    return oldDelegate.shadowColor != shadowColor;
   }
 }

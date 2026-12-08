@@ -74,31 +74,41 @@ class _SportLoadingViewState extends State<SportLoadingView>
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF06101E),
-              Color(0xFF0A192F),
-              Color(0xFF071426),
+              Color(0xFFF7FBFF),
+              Color(0xFFEAF4FF),
+              Color(0xFFF3F8FF),
             ],
           ),
         ),
         child: Stack(
           children: [
             Positioned(
-              top: -130,
-              right: -90,
+              top: -110,
+              right: -70,
               child: IgnorePointer(
                 child: _Glow(
-                  color: AppTheme.cyanAccent.withOpacity(0.22),
+                  color: const Color(0xFF7DD3FC).withOpacity(0.45),
+                  size: 320,
+                ),
+              ),
+            ),
+            Positioned(
+              bottom: -130,
+              left: -90,
+              child: IgnorePointer(
+                child: _Glow(
+                  color: const Color(0xFF93C5FD).withOpacity(0.38),
                   size: 340,
                 ),
               ),
             ),
             Positioned(
-              bottom: -150,
-              left: -110,
+              top: 140,
+              left: -40,
               child: IgnorePointer(
                 child: _Glow(
-                  color: AppTheme.primaryBlue.withOpacity(0.20),
-                  size: 360,
+                  color: Colors.white.withOpacity(0.9),
+                  size: 180,
                 ),
               ),
             ),
@@ -164,18 +174,18 @@ class _SportLoadingViewState extends State<SportLoadingView>
                 gradient: const LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF0A192F), Color(0xFF0D6EFD)],
+                  colors: [Color(0xFF0D6EFD), Color(0xFF38BDF8)],
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: AppTheme.cyanAccent.withOpacity(0.45),
-                    blurRadius: 36,
+                    color: AppTheme.primaryBlue.withOpacity(0.28),
+                    blurRadius: 30,
                     spreadRadius: 2,
                   ),
                   BoxShadow(
-                    color: Colors.black.withOpacity(0.35),
-                    blurRadius: 18,
-                    offset: const Offset(0, 10),
+                    color: const Color(0xFF7DD3FC).withOpacity(0.35),
+                    blurRadius: 22,
+                    offset: const Offset(0, 8),
                   ),
                 ],
               ),
@@ -193,7 +203,7 @@ class _SportLoadingViewState extends State<SportLoadingView>
     final size = 106 + 118 * phase;
     final opacity = (1 - phase) * 0.48;
     final color = Color.lerp(
-      AppTheme.cyanAccent,
+      const Color(0xFF38BDF8),
       AppTheme.primaryBlue,
       phase,
     )!.withOpacity(opacity);
@@ -224,7 +234,7 @@ class _SportLoadingViewState extends State<SportLoadingView>
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w900,
-                color: Colors.white,
+                color: Color(0xFF0A2540),
                 letterSpacing: 3,
               ),
             ),
@@ -234,8 +244,9 @@ class _SportLoadingViewState extends State<SportLoadingView>
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12.5,
-                color: Colors.white.withOpacity(0.62),
+                color: Color(0xFF5B728A),
                 letterSpacing: 0.4,
+                fontWeight: FontWeight.w500,
               ),
             ),
           ],
@@ -253,7 +264,7 @@ class _SportLoadingViewState extends State<SportLoadingView>
           height: 6,
           child: Stack(
             children: [
-              Container(color: Colors.white.withOpacity(0.10)),
+              Container(color: const Color(0xFFBFD8F2)),
               AnimatedBuilder(
                 animation: _pulseController,
                 builder: (context, _) {
@@ -268,14 +279,14 @@ class _SportLoadingViewState extends State<SportLoadingView>
                           gradient: const LinearGradient(
                             colors: [
                               Colors.transparent,
-                              AppTheme.cyanAccent,
+                              Color(0xFF38BDF8),
                               Color(0xFF0D6EFD),
                               Colors.transparent,
                             ],
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppTheme.cyanAccent.withOpacity(0.6),
+                              color: AppTheme.primaryBlue.withOpacity(0.28),
                               blurRadius: 10,
                             ),
                           ],
@@ -312,10 +323,11 @@ class _SportLoadingViewState extends State<SportLoadingView>
         child: Text(
           widget.messages[_messageIndex],
           key: ValueKey<int>(_messageIndex),
-          style: TextStyle(
-            color: Colors.white.withOpacity(0.72),
+          style: const TextStyle(
+            color: Color(0xFF4F6F8F),
             fontSize: 13,
             letterSpacing: 0.3,
+            fontWeight: FontWeight.w500,
           ),
         ),
       ),
