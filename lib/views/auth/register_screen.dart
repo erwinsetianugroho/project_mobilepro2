@@ -685,38 +685,26 @@ class _RegisterScreenState extends State<RegisterScreen>
 class _RegisterBackground extends StatelessWidget {
   const _RegisterBackground();
 
-  static const String _assetPath = 'lib/assets/images/Lap (3).jpg';
+  static const String _assetPath = 'lib/assets/images/Lap (7).jpg';
+
+  // Titik fokus horizontal foto: 0 = tengah, 1 = tepi kanan.
+  static const Alignment _imageAlignment = Alignment(0.45, 0);
 
   @override
   Widget build(BuildContext context) {
     return Stack(
       fit: StackFit.expand,
       children: [
-        // Layer isi layar: versi blur dari gambar asli agar tidak ada ruang kosong.
-        Positioned.fill(
-          child: ImageFiltered(
-            imageFilter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-            child: Transform.scale(
-              scale: 1.08,
-              child: Image.asset(
-                _assetPath,
-                fit: BoxFit.cover,
-                alignment: Alignment.center,
-                errorBuilder: (_, _, _) => const _RegisterGradientBackground(),
-              ),
-            ),
-          ),
-        ),
-        // Gambar utama: rasio asli, utuh, tidak di-zoom/crop.
+        // Gambar lapangan ditampilkan jelas sebagai background utama.
         Positioned.fill(
           child: Image.asset(
             _assetPath,
-            fit: BoxFit.contain,
-            alignment: Alignment.center,
-            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            fit: BoxFit.cover,
+            alignment: _imageAlignment,
+            errorBuilder: (_, _, _) => const _RegisterGradientBackground(),
           ),
         ),
-        // Scrim ringan agar form tetap terbaca.
+        // Scrim ringan: menjaga teks terbaca tanpa menutupi foto lapangan.
         Positioned.fill(
           child: DecoratedBox(
             decoration: BoxDecoration(
@@ -724,9 +712,9 @@ class _RegisterBackground extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Colors.white.withOpacity(0.16),
+                  Colors.white.withOpacity(0.22),
                   Colors.white.withOpacity(0.04),
-                  Colors.black.withOpacity(0.20),
+                  Colors.black.withOpacity(0.18),
                 ],
                 stops: const [0.0, 0.42, 1.0],
               ),
