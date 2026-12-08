@@ -83,18 +83,18 @@ class _MainNavigationState extends State<MainNavigation>
 
   // Satu tema biru soft, selaras dengan kombinasi warna halaman beranda.
   static const _NavTheme _theme = _NavTheme(
-    accent: Color(0xD987C9FF),
+    accent: Color(0xD900D2FF),
     accentDark: Color(0xE60D6EFD),
     onAccent: Color(0xFFFFFFFF),
     barTop: Color(0x700D3C6E),
     barMiddle: Color(0x4D0E2544),
     barBottom: Color(0x66061326),
-    glow: Color(0x5987C9FF),
-    inactive: Color(0xF0E6F0FF),
+    glow: Color(0x6600D2FF),
+    inactive: Color(0xFFEDF6FF),
     shadow: Color(0xFF061326),
-    borderTop: Color(0xE6C7E5FF),
+    borderTop: Color(0xE6BFE8FF),
     borderMid: Color(0x6696D9FF),
-    borderBottom: Color(0x9987C9FF),
+    borderBottom: Color(0x9900D2FF),
   );
 
   int _currentIndex = 0;
@@ -441,18 +441,18 @@ class _MainNavigationState extends State<MainNavigation>
                     maxLines: 1,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 8.5,
+                      fontSize: 9.0,
                       height: 1.1,
                       fontWeight: isSelected
                           ? FontWeight.w800
-                          : FontWeight.w600,
+                          : FontWeight.w700,
                       color: isSelected
-                          ? Colors.white
-                          : theme.inactive.withValues(alpha: 0.72),
+                          ? const Color(0xFF7DD3FC)
+                          : theme.inactive.withValues(alpha: 0.92),
                       letterSpacing: 0.1,
                       shadows: const [
                         Shadow(
-                          color: Color(0x73040D1A),
+                          color: Color(0x99040D1A),
                           blurRadius: 4,
                           offset: Offset(0, 1),
                         ),

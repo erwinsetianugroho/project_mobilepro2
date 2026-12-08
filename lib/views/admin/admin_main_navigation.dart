@@ -66,7 +66,7 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
     barMiddle: Color(0x66102235),
     barBottom: Color(0x4D081420),
     glow: Color(0x4D00D2FF),
-    inactive: Color(0xFFD7E6F7),
+    inactive: Color(0xFFEDF6FF),
     borderTop: Color(0x80BFDBFE),
     borderMid: Color(0x3DFFFFFF),
     borderBottom: Color(0x9900D2FF),
@@ -447,15 +447,22 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
                       maxLines: 1,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 8.5,
+                        fontSize: 9.0,
                         height: 1.1,
                         fontWeight: isSelected
                             ? FontWeight.w800
-                            : FontWeight.w600,
+                            : FontWeight.w700,
                         color: isSelected
-                            ? Colors.white
-                            : theme.inactive.withValues(alpha: 0.72),
+                            ? const Color(0xFF7DD3FC)
+                            : theme.inactive.withValues(alpha: 0.92),
                         letterSpacing: 0.1,
+                        shadows: const [
+                          Shadow(
+                            color: Color(0x99040D1A),
+                            blurRadius: 4,
+                            offset: Offset(0, 1),
+                          ),
+                        ],
                       ),
                     ),
                   ),
