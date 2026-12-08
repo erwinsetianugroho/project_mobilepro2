@@ -184,9 +184,10 @@ class _LoginScreenState extends State<LoginScreen>
 
     return InputDecoration(
       hintText: hintText,
-      hintStyle: TextStyle(
-        color: Colors.white.withValues(alpha: 0.72),
+      hintStyle: const TextStyle(
+        color: Colors.white,
         fontSize: 13.5,
+        fontWeight: FontWeight.w500,
       ),
       errorStyle: const TextStyle(
         color: Color(0xFFFEE2E2),
@@ -195,12 +196,12 @@ class _LoginScreenState extends State<LoginScreen>
       ),
       prefixIcon: Icon(
         prefixIcon,
-        color: Colors.white.withValues(alpha: 0.92),
+        color: Colors.white,
         size: 20,
       ),
       suffixIcon: suffixIcon,
       filled: true,
-      fillColor: Colors.white.withValues(alpha: 0.14),
+      fillColor: Colors.white.withValues(alpha: 0.34),
       contentPadding: const EdgeInsets.symmetric(
         horizontal: 16,
         vertical: 14,
@@ -338,10 +339,17 @@ class _LoginScreenState extends State<LoginScreen>
             child: Text(
               message,
               style: const TextStyle(
-                color: Color(0xFFB91C1C),
+                color: Colors.white,
                 fontSize: 12.5,
                 height: 1.4,
                 fontWeight: FontWeight.w600,
+                shadows: [
+                  Shadow(
+                    color: Color(0x80000000),
+                    blurRadius: 4,
+                    offset: Offset(0, 1),
+                  ),
+                ],
               ),
             ),
           ),
@@ -578,11 +586,11 @@ class _LoginScreenState extends State<LoginScreen>
                                                 // Email
                                                 TextFormField(
                                                   controller: _emailController,
-                                                  cursorColor: Colors.white,
+                                                  cursorColor: AppTheme.darkBlue,
                                                   style: const TextStyle(
-                                                    color: Colors.white,
+                                                    color: AppTheme.darkBlue,
                                                     fontSize: 14,
-                                                    fontWeight: FontWeight.w500,
+                                                    fontWeight: FontWeight.w600,
                                                   ),
                                                   keyboardType: TextInputType
                                                       .emailAddress,
@@ -605,11 +613,11 @@ class _LoginScreenState extends State<LoginScreen>
                                                   controller:
                                                       _passwordController,
                                                   obscureText: _obscurePassword,
-                                                  cursorColor: Colors.white,
+                                                  cursorColor: AppTheme.darkBlue,
                                                   style: const TextStyle(
-                                                    color: Colors.white,
+                                                    color: AppTheme.darkBlue,
                                                     fontSize: 14,
-                                                    fontWeight: FontWeight.w500,
+                                                    fontWeight: FontWeight.w600,
                                                   ),
                                                   validator: (val) =>
                                                       val == null || val.isEmpty
@@ -627,10 +635,7 @@ class _LoginScreenState extends State<LoginScreen>
                                                                       .visibility_off_outlined
                                                                 : Icons
                                                                       .visibility_outlined,
-                                                            color: Colors.white
-                                                                .withValues(
-                                                                  alpha: 0.78,
-                                                                ),
+                                                            color: Colors.white,
                                                             size: 19,
                                                           ),
                                                           onPressed: () => setState(

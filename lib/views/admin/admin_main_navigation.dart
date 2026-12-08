@@ -57,60 +57,20 @@ class _AdminNavTheme {
 
 class _AdminMainNavigationState extends State<AdminMainNavigation>
     with SingleTickerProviderStateMixin {
-  static const List<_AdminNavTheme> _themes = [
-    _AdminNavTheme(
-      accent: Color(0xFF60A5FA),
-      accentDark: Color(0xFF2563EB),
-      onAccent: Color(0xFF06182E),
-      barTop: Color(0xEE1B2B44),
-      barMiddle: Color(0xEE101E33),
-      barBottom: Color(0xEE081426),
-      glow: Color(0xFF3B82F6),
-      inactive: Color(0xFFA8B6C5),
-      borderTop: Color(0x667DA6D9),
-      borderMid: Color(0x337DA6D9),
-      borderBottom: Color(0x667DA6D9),
-    ),
-    _AdminNavTheme(
-      accent: Color(0xFF34D399),
-      accentDark: Color(0xFF059669),
-      onAccent: Color(0xFF052E22),
-      barTop: Color(0xEE14302B),
-      barMiddle: Color(0xEE0E221F),
-      barBottom: Color(0xEE071614),
-      glow: Color(0xFF10B981),
-      inactive: Color(0xFF9DBDB2),
-      borderTop: Color(0x666EE7B7),
-      borderMid: Color(0x336EE7B7),
-      borderBottom: Color(0x666EE7B7),
-    ),
-    _AdminNavTheme(
-      accent: Color(0xFFFBBF24),
-      accentDark: Color(0xFFD97706),
-      onAccent: Color(0xFF2B1600),
-      barTop: Color(0xEE2C2413),
-      barMiddle: Color(0xEE1F190C),
-      barBottom: Color(0xEE120F07),
-      glow: Color(0xFFF59E0B),
-      inactive: Color(0xFFC5B18A),
-      borderTop: Color(0x66FCD34D),
-      borderMid: Color(0x33FCD34D),
-      borderBottom: Color(0x66FCD34D),
-    ),
-    _AdminNavTheme(
-      accent: Color(0xFF22D3EE),
-      accentDark: Color(0xFF0891B2),
-      onAccent: Color(0xFF062A33),
-      barTop: Color(0xEE0E2A31),
-      barMiddle: Color(0xEE0A2026),
-      barBottom: Color(0xEE061418),
-      glow: Color(0xFF06B6D4),
-      inactive: Color(0xFF9DBCC4),
-      borderTop: Color(0x6667E8F9),
-      borderMid: Color(0x3367E8F9),
-      borderBottom: Color(0x6667E8F9),
-    ),
-  ];
+  // Liquid glass gelap transparan dengan aksen cyan-biru navy khas admin.
+  static const _AdminNavTheme _theme = _AdminNavTheme(
+    accent: Color(0xD900D2FF),
+    accentDark: Color(0xE60D6EFD),
+    onAccent: Color(0xFFFFFFFF),
+    barTop: Color(0x8C0A192F),
+    barMiddle: Color(0x66102235),
+    barBottom: Color(0x4D081420),
+    glow: Color(0x4D00D2FF),
+    inactive: Color(0xFFD7E6F7),
+    borderTop: Color(0x80BFDBFE),
+    borderMid: Color(0x3DFFFFFF),
+    borderBottom: Color(0x9900D2FF),
+  );
 
   static const double _containerHeight = 104;
   static const double _notchRadius = 33;
@@ -121,7 +81,7 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
   static const double _contentBottomInset = _navBarHeight + 24;
 
   static const List<IconData> _navIcons = [
-    Icons.space_dashboard_rounded,
+    Icons.dashboard_customize_rounded,
     Icons.stadium_rounded,
     Icons.emoji_events_rounded,
     Icons.receipt_long_rounded,
@@ -251,7 +211,7 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
                     final notchValue = _notchController.value
                         .clamp(0.0, 3.0)
                         .toDouble();
-                    final theme = _themes[_currentIndex];
+                    const theme = _theme;
                     final notchX = centerFor(notchValue);
 
                     return Stack(
@@ -315,9 +275,9 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
                                               begin: Alignment.topCenter,
                                               end: Alignment.bottomCenter,
                                               colors: [
-                                                Color(0x00000000),
-                                                Color(0x00000000),
-                                                Color(0x66020B14),
+                                                Color(0x000A192F),
+                                                Color(0x000A192F),
+                                                Color(0x59020B14),
                                               ],
                                               stops: [0, 0.62, 1],
                                             ),
@@ -394,34 +354,49 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
           colors: [theme.accent, theme.accentDark],
         ),
         border: Border.all(
-          color: const Color(0xFFFFFFFF).withOpacity(0.28),
-          width: 1.2,
+          color: theme.borderTop.withOpacity(0.95),
+          width: 1.4,
         ),
         boxShadow: [
           BoxShadow(
-            color: theme.accent.withOpacity(0.38),
-            blurRadius: 18,
-            spreadRadius: 1,
-            offset: const Offset(0, 7),
+            color: theme.accent.withOpacity(0.55),
+            blurRadius: 22,
+            spreadRadius: 2,
+            offset: const Offset(0, 8),
           ),
         ],
       ),
-      child: Center(
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 220),
-          transitionBuilder: (child, animation) {
-            return ScaleTransition(
-              scale: animation,
-              child: FadeTransition(opacity: animation, child: child),
-            );
-          },
-          child: Icon(
-            _navIcons[_currentIndex],
-            key: ValueKey(_currentIndex),
-            color: theme.onAccent,
-            size: _activeIconSize,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: RadialGradient(
+                center: Alignment(-0.5, -0.8),
+                radius: 0.85,
+                colors: [Color(0x66FFFFFF), Color(0x00FFFFFF)],
+              ),
+            ),
           ),
-        ),
+          Center(
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 220),
+              transitionBuilder: (child, animation) {
+                return ScaleTransition(
+                  scale: animation,
+                  child: FadeTransition(opacity: animation, child: child),
+                );
+              },
+              child: Icon(
+                _navIcons[_currentIndex],
+                key: ValueKey(_currentIndex),
+                color: theme.onAccent,
+                size: _activeIconSize,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -438,17 +413,54 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
         child: SizedBox(
           height: _navBarHeight,
           child: Center(
-            child: AnimatedOpacity(
-              opacity: isSelected ? 0 : 1,
-              duration: isSelected
-                  ? Duration.zero
-                  : const Duration(milliseconds: 180),
-              child: AnimatedScale(
-                scale: isSelected ? 0.7 : 1,
-                duration: const Duration(milliseconds: 180),
-                curve: Curves.easeOut,
-                child: Icon(_navIcons[index], size: 26, color: theme.inactive),
-              ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  height: 26,
+                  child: Center(
+                    child: AnimatedOpacity(
+                      opacity: isSelected ? 0 : 1,
+                      duration: isSelected
+                          ? Duration.zero
+                          : const Duration(milliseconds: 180),
+                      child: AnimatedScale(
+                        scale: isSelected ? 0.7 : 1,
+                        duration: const Duration(milliseconds: 180),
+                        curve: Curves.easeOut,
+                        child: Icon(
+                          _navIcons[index],
+                          size: 24,
+                          color: theme.inactive,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 2),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      _navLabels[index],
+                      maxLines: 1,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 8.5,
+                        height: 1.1,
+                        fontWeight: isSelected
+                            ? FontWeight.w800
+                            : FontWeight.w600,
+                        color: isSelected
+                            ? Colors.white
+                            : theme.inactive.withValues(alpha: 0.72),
+                        letterSpacing: 0.1,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

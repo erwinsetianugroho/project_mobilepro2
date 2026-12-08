@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
-import 'package:ubsi_sport/core/theme/app_theme.dart';
 import 'package:ubsi_sport/services/auth_service.dart';
 import 'package:ubsi_sport/services/notification_service.dart';
 import 'package:ubsi_sport/services/session_timeout_service.dart';
@@ -125,7 +124,7 @@ class _LoginLoadingScreenState extends State<LoginLoadingScreen> {
     return const PopScope(
       canPop: false,
       child: Scaffold(
-        backgroundColor: AppTheme.deepBackground,
+        backgroundColor: Color(0xFFF4F9FF),
         body: SportLoadingView(),
       ),
     );

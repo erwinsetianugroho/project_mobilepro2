@@ -163,82 +163,8 @@ class _RegisterScreenState extends State<RegisterScreen>
         backgroundColor: const Color(0xFFFFFFFF),
         body: Stack(
           children: [
-            // Background gradient wash
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [
-                      Color(0xFFEAF4FF),
-                      Colors.white,
-                      Color(0xFFE8F1FF),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-            // Soft glow behind the glass card
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: const Alignment(0.3, -0.1),
-                    radius: 1.1,
-                    colors: [Color(0x2E00D2FF), Colors.transparent],
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
-              top: -100,
-              left: -100,
-              child: Container(
-                width: 300,
-                height: 300,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: const Color(0xFF0D6EFD).withOpacity(0.16),
-                ),
-              ),
-            ),
-            Positioned(
-              top: 130,
-              right: -110,
-              child: Container(
-                width: 330,
-                height: 330,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: const Color(0xFF00D2FF).withOpacity(0.28),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: 40,
-              left: -130,
-              child: Container(
-                width: 320,
-                height: 320,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: const Color(0xFF6366F1).withOpacity(0.16),
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: -120,
-              right: -100,
-              child: Container(
-                width: 340,
-                height: 340,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: const Color(0xFF3B82F6).withOpacity(0.18),
-                ),
-              ),
-            ),
+            // Foto latar layar penuh (selaras dengan halaman login)
+            const Positioned.fill(child: _RegisterBackground()),
 
             SafeArea(
               child: Center(
@@ -292,26 +218,56 @@ class _RegisterScreenState extends State<RegisterScreen>
                           animation: _titleAnimation,
                           offset: 64,
                           scaleFrom: 0.95,
-                          child: Column(
-                            children: const [
-                              Text(
-                                'DAFTAR AKUN',
-                                style: TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w900,
-                                  color: Color(0xFF0A192F),
-                                  letterSpacing: 1.5,
-                                ),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 10,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xB30A192F),
+                              borderRadius: BorderRadius.circular(18),
+                              border: Border.all(
+                                color: const Color(0x33FFFFFF),
                               ),
-                              SizedBox(height: 6),
-                              Text(
-                                'Aplikasi Sewa Lapangan UBSI Tegal Sport',
-                                style: TextStyle(
-                                  color: Color(0xFF64748B),
-                                  fontSize: 13,
+                            ),
+                            child: const Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'DAFTAR AKUN',
+                                  style: TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.w900,
+                                    color: Colors.white,
+                                    letterSpacing: 1.5,
+                                    shadows: [
+                                      Shadow(
+                                        color: Color(0x99000000),
+                                        blurRadius: 6,
+                                        offset: Offset(0, 2),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                              ),
-                            ],
+                                SizedBox(height: 6),
+                                Text(
+                                  'Aplikasi Sewa Lapangan UBSI Tegal Sport',
+                                  textAlign: TextAlign.center,
+                                  style: TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 13.5,
+                                    fontWeight: FontWeight.w700,
+                                    shadows: [
+                                      Shadow(
+                                        color: Color(0xCC000000),
+                                        blurRadius: 8,
+                                        offset: Offset(0, 1),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                         const SizedBox(height: 28),
@@ -562,8 +518,16 @@ class _RegisterScreenState extends State<RegisterScreen>
                               const Text(
                                 'Sudah punya akun? ',
                                 style: TextStyle(
-                                  color: Color(0xFF64748B),
+                                  color: Colors.white,
                                   fontSize: 13,
+                                  fontWeight: FontWeight.w500,
+                                  shadows: [
+                                    Shadow(
+                                      color: Color(0xB3000000),
+                                      blurRadius: 6,
+                                      offset: Offset(0, 1),
+                                    ),
+                                  ],
                                 ),
                               ),
                               GestureDetector(
@@ -582,9 +546,16 @@ class _RegisterScreenState extends State<RegisterScreen>
                                 child: const Text(
                                   'Masuk di sini',
                                   style: TextStyle(
-                                    color: Color(0xFF0D6EFD),
+                                    color: Color(0xFF7DD3FC),
                                     fontWeight: FontWeight.bold,
                                     fontSize: 13,
+                                    shadows: [
+                                      Shadow(
+                                        color: Color(0xB3000000),
+                                        blurRadius: 6,
+                                        offset: Offset(0, 1),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
@@ -707,6 +678,142 @@ class _RegisterScreenState extends State<RegisterScreen>
           ),
         ),
       ),
+    );
+  }
+}
+
+class _RegisterBackground extends StatelessWidget {
+  const _RegisterBackground();
+
+  static const String _assetPath = 'lib/assets/images/Lap (3).jpg';
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // Layer isi layar: versi blur dari gambar asli agar tidak ada ruang kosong.
+        Positioned.fill(
+          child: ImageFiltered(
+            imageFilter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
+            child: Transform.scale(
+              scale: 1.08,
+              child: Image.asset(
+                _assetPath,
+                fit: BoxFit.cover,
+                alignment: Alignment.center,
+                errorBuilder: (_, _, _) => const _RegisterGradientBackground(),
+              ),
+            ),
+          ),
+        ),
+        // Gambar utama: rasio asli, utuh, tidak di-zoom/crop.
+        Positioned.fill(
+          child: Image.asset(
+            _assetPath,
+            fit: BoxFit.contain,
+            alignment: Alignment.center,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          ),
+        ),
+        // Scrim ringan agar form tetap terbaca.
+        Positioned.fill(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [
+                  Colors.white.withOpacity(0.16),
+                  Colors.white.withOpacity(0.04),
+                  Colors.black.withOpacity(0.20),
+                ],
+                stops: const [0.0, 0.42, 1.0],
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Tampilan cadangan jika file gambar latar tidak ditemukan.
+class _RegisterGradientBackground extends StatelessWidget {
+  const _RegisterGradientBackground();
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFFEAF4FF), Colors.white, Color(0xFFE8F1FF)],
+            ),
+          ),
+        ),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: RadialGradient(
+              center: const Alignment(0.3, -0.1),
+              radius: 1.1,
+              colors: [Color(0x2E00D2FF), Colors.transparent],
+            ),
+          ),
+        ),
+        Positioned(
+          top: -100,
+          left: -100,
+          child: Container(
+            width: 300,
+            height: 300,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFF0D6EFD).withOpacity(0.16),
+            ),
+          ),
+        ),
+        Positioned(
+          top: 130,
+          right: -110,
+          child: Container(
+            width: 330,
+            height: 330,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFF00D2FF).withOpacity(0.28),
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: 40,
+          left: -130,
+          child: Container(
+            width: 320,
+            height: 320,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFF6366F1).withOpacity(0.16),
+            ),
+          ),
+        ),
+        Positioned(
+          bottom: -120,
+          right: -100,
+          child: Container(
+            width: 340,
+            height: 340,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: const Color(0xFF3B82F6).withOpacity(0.18),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
