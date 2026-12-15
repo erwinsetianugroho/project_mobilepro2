@@ -52,9 +52,11 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
     _locationController.text = field?.location ?? 'UBSI Tegal';
     _ratingController.text = (field?.rating ?? 4.8).toString();
     _hargaUmumController.text = (field?.hargaUmum ?? 100000).toString();
-    _hargaMahasiswaController.text = (field?.hargaMahasiswa ?? 30000).toString();
+    _hargaMahasiswaController.text = (field?.hargaMahasiswa ?? 30000)
+        .toString();
     _hargaMalamUmumController.text = (field?.hargaMalamUmum ?? 0).toString();
-    _hargaMalamMahasiswaController.text = (field?.hargaMalamMahasiswa ?? 0).toString();
+    _hargaMalamMahasiswaController.text = (field?.hargaMalamMahasiswa ?? 0)
+        .toString();
     _descriptionController.text = field?.description ?? '';
     _imageUrlController.text = field?.imageUrl ?? '';
     _type = _types.containsKey(field?.type) ? field!.type : 'futsal';
@@ -102,17 +104,25 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
   FieldModel get _previewField {
     return FieldModel(
       id: widget.field?.id ?? 'preview',
-      name: _nameController.text.trim().isEmpty ? 'Lapangan Baru' : _nameController.text.trim(),
+      name: _nameController.text.trim().isEmpty
+          ? 'Lapangan Baru'
+          : _nameController.text.trim(),
       type: _type,
       isIndoor: _isIndoor,
-      rating: double.tryParse(_ratingController.text.replaceAll(',', '.')) ?? 4.8,
-      location: _locationController.text.trim().isEmpty ? 'UBSI Tegal' : _locationController.text.trim(),
+      rating:
+          double.tryParse(_ratingController.text.replaceAll(',', '.')) ?? 4.8,
+      location: _locationController.text.trim().isEmpty
+          ? 'UBSI Tegal'
+          : _locationController.text.trim(),
       description: _descriptionController.text.trim(),
-      imageUrl: _imageUrlController.text.trim().isEmpty ? null : _imageUrlController.text.trim(),
+      imageUrl: _imageUrlController.text.trim().isEmpty
+          ? null
+          : _imageUrlController.text.trim(),
       hargaUmum: int.tryParse(_hargaUmumController.text) ?? 0,
       hargaMahasiswa: int.tryParse(_hargaMahasiswaController.text) ?? 0,
       hargaMalamUmum: int.tryParse(_hargaMalamUmumController.text) ?? 0,
-      hargaMalamMahasiswa: int.tryParse(_hargaMalamMahasiswaController.text) ?? 0,
+      hargaMalamMahasiswa:
+          int.tryParse(_hargaMalamMahasiswaController.text) ?? 0,
       isActive: _isActive,
     );
   }
@@ -131,14 +141,17 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
           name: _nameController.text.trim(),
           type: _type,
           isIndoor: _isIndoor,
-          rating: double.tryParse(_ratingController.text.replaceAll(',', '.')) ?? 4.8,
+          rating:
+              double.tryParse(_ratingController.text.replaceAll(',', '.')) ??
+              4.8,
           location: _locationController.text.trim(),
           description: description.isEmpty ? null : description,
           imageUrl: imageUrl.isEmpty ? null : imageUrl,
           hargaUmum: int.parse(_hargaUmumController.text),
           hargaMahasiswa: int.parse(_hargaMahasiswaController.text),
           hargaMalamUmum: int.tryParse(_hargaMalamUmumController.text) ?? 0,
-          hargaMalamMahasiswa: int.tryParse(_hargaMalamMahasiswaController.text) ?? 0,
+          hargaMalamMahasiswa:
+              int.tryParse(_hargaMalamMahasiswaController.text) ?? 0,
           isActive: _isActive,
         );
       } else {
@@ -146,14 +159,17 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
           name: _nameController.text.trim(),
           type: _type,
           isIndoor: _isIndoor,
-          rating: double.tryParse(_ratingController.text.replaceAll(',', '.')) ?? 4.8,
+          rating:
+              double.tryParse(_ratingController.text.replaceAll(',', '.')) ??
+              4.8,
           location: _locationController.text.trim(),
           description: description.isEmpty ? null : description,
           imageUrl: imageUrl.isEmpty ? null : imageUrl,
           hargaUmum: int.parse(_hargaUmumController.text),
           hargaMahasiswa: int.parse(_hargaMahasiswaController.text),
           hargaMalamUmum: int.tryParse(_hargaMalamUmumController.text) ?? 0,
-          hargaMalamMahasiswa: int.tryParse(_hargaMalamMahasiswaController.text) ?? 0,
+          hargaMalamMahasiswa:
+              int.tryParse(_hargaMalamMahasiswaController.text) ?? 0,
           isActive: _isActive,
         );
       }
@@ -161,7 +177,11 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_isEdit ? 'Lapangan berhasil diperbarui' : 'Lapangan berhasil ditambahkan'),
+          content: Text(
+            _isEdit
+                ? 'Lapangan berhasil diperbarui'
+                : 'Lapangan berhasil ditambahkan',
+          ),
           backgroundColor: AppTheme.statusSuccess,
         ),
       );
@@ -218,7 +238,11 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textDark),
+          style: const TextStyle(
+            fontSize: 12,
+            fontWeight: FontWeight.w700,
+            color: AppTheme.textDark,
+          ),
         ),
         const SizedBox(height: 6),
         child,
@@ -247,7 +271,11 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
         children: [
           Text(
             title,
-            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: AppTheme.textDark),
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.textDark,
+            ),
           ),
           const SizedBox(height: 14),
           ...children,
@@ -271,7 +299,9 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
               color: selected ? AppTheme.primaryBlue : const Color(0xFFF4F7FC),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: selected ? AppTheme.primaryBlue : const Color(0xFFE2E8F0),
+                color: selected
+                    ? AppTheme.primaryBlue
+                    : const Color(0xFFE2E8F0),
               ),
             ),
             child: Text(
@@ -308,20 +338,24 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: AppTheme.textDark),
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.textDark,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(fontSize: 10, color: AppTheme.textMuted),
+                  style: const TextStyle(
+                    fontSize: 10,
+                    color: AppTheme.textMuted,
+                  ),
                 ),
               ],
             ),
           ),
-          Switch.adaptive(
-            value: value,
-            onChanged: onChanged,
-          ),
+          Switch.adaptive(value: value, onChanged: onChanged),
         ],
       ),
     );
@@ -353,9 +387,14 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                 'Nama Lapangan',
                 TextFormField(
                   controller: _nameController,
-                  style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.textDark,
+                  ),
                   textCapitalization: TextCapitalization.words,
-                  decoration: _inputDecoration(hint: 'Contoh: Lapangan Futsal A'),
+                  decoration: _inputDecoration(
+                    hint: 'Contoh: Lapangan Futsal A',
+                  ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Nama lapangan wajib diisi';
@@ -371,8 +410,13 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                 'Lokasi',
                 TextFormField(
                   controller: _locationController,
-                  style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
-                  decoration: _inputDecoration(hint: 'Contoh: Kampus UBSI Tegal'),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.textDark,
+                  ),
+                  decoration: _inputDecoration(
+                    hint: 'Contoh: Kampus UBSI Tegal',
+                  ),
                   validator: (value) {
                     if (value == null || value.trim().isEmpty) {
                       return 'Lokasi wajib diisi';
@@ -384,7 +428,9 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
               const SizedBox(height: 12),
               _buildSwitchTile(
                 title: 'Indoor',
-                subtitle: _isIndoor ? 'Lapangan di dalam ruangan' : 'Lapangan di luar ruangan',
+                subtitle: _isIndoor
+                    ? 'Lapangan di dalam ruangan'
+                    : 'Lapangan di luar ruangan',
                 value: _isIndoor,
                 onChanged: (value) => setState(() => _isIndoor = value),
               ),
@@ -399,8 +445,14 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                       controller: _hargaUmumController,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
-                      decoration: _inputDecoration(hint: '100000', prefixText: 'Rp '),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppTheme.textDark,
+                      ),
+                      decoration: _inputDecoration(
+                        hint: '100000',
+                        prefixText: 'Rp ',
+                      ),
                       validator: (value) {
                         final parsed = int.tryParse(value ?? '');
                         if (parsed == null || parsed <= 0) {
@@ -416,8 +468,14 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                       controller: _hargaMahasiswaController,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
-                      decoration: _inputDecoration(hint: '30000', prefixText: 'Rp '),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppTheme.textDark,
+                      ),
+                      decoration: _inputDecoration(
+                        hint: '30000',
+                        prefixText: 'Rp ',
+                      ),
                       validator: (value) {
                         final parsed = int.tryParse(value ?? '');
                         if (parsed == null || parsed <= 0) {
@@ -459,7 +517,11 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                 child: const Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(Icons.nightlight_round, size: 18, color: Color(0xFF0D6EFD)),
+                    Icon(
+                      Icons.nightlight_round,
+                      size: 18,
+                      color: Color(0xFF0D6EFD),
+                    ),
                     SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -484,8 +546,14 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                       controller: _hargaMalamUmumController,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
-                      decoration: _inputDecoration(hint: '0', prefixText: 'Rp '),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppTheme.textDark,
+                      ),
+                      decoration: _inputDecoration(
+                        hint: '0',
+                        prefixText: 'Rp ',
+                      ),
                       validator: (value) {
                         final raw = (value ?? '').trim();
                         if (raw.isEmpty) return null;
@@ -503,8 +571,14 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                       controller: _hargaMalamMahasiswaController,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
-                      decoration: _inputDecoration(hint: '0', prefixText: 'Rp '),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: AppTheme.textDark,
+                      ),
+                      decoration: _inputDecoration(
+                        hint: '0',
+                        prefixText: 'Rp ',
+                      ),
                       validator: (value) {
                         final raw = (value ?? '').trim();
                         if (raw.isEmpty) return null;
@@ -542,11 +616,18 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                 'Rating',
                 TextFormField(
                   controller: _ratingController,
-                  keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                  style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
+                  keyboardType: const TextInputType.numberWithOptions(
+                    decimal: true,
+                  ),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.textDark,
+                  ),
                   decoration: _inputDecoration(hint: '4.8'),
                   validator: (value) {
-                    final parsed = double.tryParse((value ?? '').replaceAll(',', '.'));
+                    final parsed = double.tryParse(
+                      (value ?? '').replaceAll(',', '.'),
+                    );
                     if (parsed == null || parsed < 0 || parsed > 5) {
                       return 'Rating harus antara 0 - 5';
                     }
@@ -561,8 +642,13 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                 TextFormField(
                   controller: _descriptionController,
                   maxLines: 3,
-                  style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
-                  decoration: _inputDecoration(hint: 'Fasilitas, ukuran lapangan, dll.'),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.textDark,
+                  ),
+                  decoration: _inputDecoration(
+                    hint: 'Fasilitas, ukuran lapangan, dll.',
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
@@ -571,14 +657,19 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                 TextFormField(
                   controller: _imageUrlController,
                   keyboardType: TextInputType.url,
-                  style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
+                  style: const TextStyle(
+                    fontSize: 13,
+                    color: AppTheme.textDark,
+                  ),
                   decoration: _inputDecoration(hint: 'https://...'),
                 ),
               ),
               const SizedBox(height: 12),
               _buildSwitchTile(
                 title: 'Lapangan Aktif',
-                subtitle: _isActive ? 'Tampil di halaman pengguna' : 'Disembunyikan dari pengguna',
+                subtitle: _isActive
+                    ? 'Tampil di halaman pengguna'
+                    : 'Disembunyikan dari pengguna',
                 value: _isActive,
                 onChanged: (value) => setState(() => _isActive = value),
               ),
@@ -591,17 +682,25 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppTheme.primaryBlue,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(26),
+                  ),
                 ),
                 child: _isLoading
                     ? const SizedBox(
                         width: 22,
                         height: 22,
-                        child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                        child: CircularProgressIndicator(
+                          color: Colors.white,
+                          strokeWidth: 2.5,
+                        ),
                       )
                     : Text(
                         _isEdit ? 'Simpan Perubahan' : 'Tambah Lapangan',
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                        ),
                       ),
               ),
             ),

@@ -171,7 +171,7 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
         _selectTab(0);
       },
       child: Scaffold(
-        backgroundColor: const Color(0xFFEEF3FA),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         resizeToAvoidBottomInset: false,
         extendBody: true,
         body: IndexedStack(

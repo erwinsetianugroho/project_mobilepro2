@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:ubsi_sport/core/theme/app_theme.dart';
+import 'package:ubsi_sport/core/theme/theme_controller.dart';
 import 'package:ubsi_sport/models/booking_model.dart';
 import 'package:ubsi_sport/models/profile_model.dart';
 import 'package:ubsi_sport/services/auth_service.dart';
@@ -52,10 +53,10 @@ Future<bool?> _showStatusConfirmSheet(
             const SizedBox(height: 14),
             Text(
               isReject ? 'Tolak pesanan?' : 'Setujui pembayaran?',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
-                color: AppTheme.textDark,
+                color: AppTheme.titleText(context),
               ),
             ),
             const SizedBox(height: 6),
@@ -64,9 +65,9 @@ Future<bool?> _showStatusConfirmSheet(
                   ? 'Pesanan atas nama $customerName akan dibatalkan. Tindakan ini bisa diurungkan lewat tombol Undo.'
                   : 'Pesanan atas nama $customerName akan ditandai lunas.',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
-                color: AppTheme.textMuted,
+                color: AppTheme.subtleText(context),
                 height: 1.4,
               ),
             ),
@@ -79,8 +80,8 @@ Future<bool?> _showStatusConfirmSheet(
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(ctx, false),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.textDark,
-                        side: BorderSide(color: Colors.grey.shade300),
+                        foregroundColor: AppTheme.titleText(context),
+                        side: BorderSide(color: AppTheme.mutedBorder(context)),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -165,21 +166,21 @@ Future<bool?> _showLogoutConfirmSheet(BuildContext context) {
               ),
             ),
             const SizedBox(height: 14),
-            const Text(
+            Text(
               'Keluar dari akun?',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.w800,
-                color: AppTheme.textDark,
+                color: AppTheme.titleText(context),
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Kamu akan kembali ke halaman login untuk masuk kembali.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12,
-                color: AppTheme.textMuted,
+                color: AppTheme.subtleText(context),
                 height: 1.4,
               ),
             ),
@@ -192,8 +193,8 @@ Future<bool?> _showLogoutConfirmSheet(BuildContext context) {
                     child: OutlinedButton(
                       onPressed: () => Navigator.pop(ctx, false),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.textDark,
-                        side: BorderSide(color: Colors.grey.shade300),
+                        foregroundColor: AppTheme.titleText(context),
+                        side: BorderSide(color: AppTheme.mutedBorder(context)),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -623,8 +624,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
-      backgroundColor: const Color(0xFFEEF3FA),
+      backgroundColor: isDark
+          ? const Color(0xFF000000)
+          : const Color(0xFFEEF3FA),
       appBar: AppBar(
         backgroundColor: const Color(0xFF0A192F),
         foregroundColor: Colors.white,
@@ -725,6 +729,27 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   icon: Icons.refresh_rounded,
                   tooltip: 'Muat ulang',
                   onPressed: () => _loadAllBookings(),
+                ),
+                Container(
+                  width: 1,
+                  height: 22,
+                  color: Colors.white.withOpacity(0.12),
+                ),
+                AnimatedBuilder(
+                  animation: ThemeController.instance,
+                  builder: (context, _) {
+                    final isDark =
+                        Theme.of(context).brightness == Brightness.dark;
+                    return _buildAppBarAction(
+                      icon: isDark
+                          ? Icons.light_mode_rounded
+                          : Icons.dark_mode_rounded,
+                      tooltip: isDark ? 'Mode terang' : 'Mode gelap',
+                      color: const Color(0xFF7DD3FC),
+                      onPressed: () =>
+                          ThemeController.instance.toggleDark(!isDark),
+                    );
+                  },
                 ),
                 Container(
                   width: 1,
@@ -859,20 +884,28 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   }
 
   Widget _buildSummaryPanel() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFFFFFFF), Color(0xFFF3F8FF)],
+        gradient: LinearGradient(
+          colors: isDark
+              ? const [Color(0xFF162B45), Color(0xFF11243B)]
+              : const [Color(0xFFFFFFFF), Color(0xFFF3F8FF)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: Colors.white.withOpacity(0.7)),
+        border: Border.all(
+          color: isDark
+              ? const Color(0xFF27486E)
+              : Colors.white.withOpacity(0.7),
+        ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF020617).withOpacity(0.16),
+            color: (isDark ? Colors.black : const Color(0xFF020617))
+                .withOpacity(isDark ? 0.24 : 0.16),
             blurRadius: 28,
             offset: const Offset(0, 12),
           ),
@@ -901,12 +934,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Ringkasan',
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w900,
-                        color: AppTheme.textDark,
+                        color: Theme.of(context).colorScheme.onSurface,
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -915,9 +948,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         'EEEE, dd MMM yyyy',
                         'id_ID',
                       ).format(DateTime.now()),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11,
-                        color: AppTheme.textMuted,
+                        color: Theme.of(context).colorScheme.onSurface
+                            .withOpacity(0.68),
                       ),
                     ),
                   ],
@@ -1059,8 +1093,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       alignment: Alignment.centerLeft,
                       child: Text(
                         stat.value,
-                        style: const TextStyle(
-                          color: AppTheme.textDark,
+                        style: TextStyle(
+                          color: AppTheme.titleText(context),
                           fontSize: 21,
                           fontWeight: FontWeight.w900,
                           letterSpacing: -0.3,
@@ -1227,7 +1261,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 ? 'Coba ubah kata kunci atau filter tanggal/status.'
                 : 'Pesanan dari pengguna akan muncul di sini.',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
+            style: TextStyle(color: AppTheme.subtleText(context), fontSize: 12),
           ),
           if (_hasActiveFilters) ...[
             const SizedBox(height: 16),
@@ -1324,8 +1358,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                                   subtitleParts.join(' • '),
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: AppTheme.textMuted,
+                                  style: TextStyle(
+                                    color: AppTheme.subtleText(context),
                                     fontSize: 10,
                                   ),
                                 ),
@@ -1421,8 +1455,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                         const Spacer(),
                         Text(
                           '#${item.id.length >= 8 ? item.id.substring(0, 8).toUpperCase() : item.id.toUpperCase()}',
-                          style: const TextStyle(
-                            color: AppTheme.textMuted,
+                          style: TextStyle(
+                            color: AppTheme.subtleText(context),
                             fontSize: 9,
                           ),
                         ),
@@ -1538,9 +1572,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           const SizedBox(width: 4),
           Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10,
-              color: AppTheme.textDark,
+              color: AppTheme.titleText(context),
               fontWeight: FontWeight.w600,
             ),
           ),
@@ -1707,7 +1741,12 @@ class _BookingDetailPage extends StatelessWidget {
     );
   }
 
-  Widget _detailRow(String label, String value, {Widget? trailing}) {
+  Widget _detailRow(
+    BuildContext context,
+    String label,
+    String value, {
+    Widget? trailing,
+  }) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 5),
       child: Row(
@@ -1717,16 +1756,19 @@ class _BookingDetailPage extends StatelessWidget {
             width: 120,
             child: Text(
               label,
-              style: const TextStyle(color: AppTheme.textMuted, fontSize: 12),
+              style: TextStyle(
+                color: AppTheme.subtleText(context),
+                fontSize: 12,
+              ),
             ),
           ),
           Expanded(
             child: Text(
               value,
-              style: const TextStyle(
+              style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 12,
-                color: AppTheme.textDark,
+                color: AppTheme.titleText(context),
               ),
             ),
           ),
@@ -1745,7 +1787,7 @@ class _BookingDetailPage extends StatelessWidget {
     final phone = booking.profile?.phone;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFEEF3FA),
+      backgroundColor: AppTheme.pageBg(context),
       appBar: AppBar(
         title: const Text('Detail Booking'),
         backgroundColor: const Color(0xFF0A192F),
@@ -1807,8 +1849,8 @@ class _BookingDetailPage extends StatelessWidget {
                             ),
                             Text(
                               booking.profile?.displayCategory ?? '-',
-                              style: const TextStyle(
-                                color: AppTheme.textMuted,
+                              style: TextStyle(
+                                color: AppTheme.subtleText(context),
                                 fontSize: 11,
                               ),
                             ),
@@ -1836,12 +1878,14 @@ class _BookingDetailPage extends StatelessWidget {
                     ],
                   ),
                   const Divider(height: 28, color: Color(0xFFF1F5F9)),
-                  _detailRow('NIM', booking.profile?.nim ?? '-'),
+                  _detailRow(context, 'NIM', booking.profile?.nim ?? '-'),
                   _detailRow(
+                    context,
                     'Kategori',
                     booking.profile?.displayCategory ?? '-',
                   ),
                   _detailRow(
+                    context,
                     'No. HP / WA',
                     phone == null || phone.isEmpty ? '-' : phone,
                     trailing: (phone == null || phone.isEmpty)
@@ -1854,23 +1898,27 @@ class _BookingDetailPage extends StatelessWidget {
                             tooltip: 'Salin nomor HP',
                           ),
                   ),
-                  _detailRow('Lapangan', booking.field?.name ?? '-'),
-                  _detailRow('Tanggal', formattedDate),
+                  _detailRow(context, 'Lapangan', booking.field?.name ?? '-'),
+                  _detailRow(context, 'Tanggal', formattedDate),
                   _detailRow(
+                    context,
                     'Jam Main',
                     '${booking.startTime.substring(0, 5)} - ${booking.endTime.substring(0, 5)} WIB',
                   ),
                   _detailRow(
+                    context,
                     'Metode',
                     booking.paymentMethod == 'kasir_tunai'
                         ? 'Bayar Tunai di Kasir'
                         : 'Transfer Bank',
                   ),
                   _detailRow(
+                    context,
                     'Total Tagihan',
                     currencyFormat.format(booking.totalPrice),
                   ),
                   _detailRow(
+                    context,
                     'Kode Booking',
                     '#${booking.id.length >= 8 ? booking.id.substring(0, 8).toUpperCase() : booking.id.toUpperCase()}',
                   ),
@@ -1961,18 +2009,18 @@ class _BookingDetailPage extends StatelessWidget {
                         color: const Color(0xFFF4F7FC),
                         borderRadius: BorderRadius.circular(14),
                       ),
-                      child: const Column(
+                      child: Column(
                         children: [
                           Icon(
                             Icons.image_not_supported_rounded,
                             size: 34,
-                            color: AppTheme.textMuted,
+                            color: AppTheme.subtleText(context),
                           ),
                           SizedBox(height: 8),
                           Text(
                             'Tidak ada bukti transfer (bayar di kasir / belum diunggah)',
                             style: TextStyle(
-                              color: AppTheme.textMuted,
+                              color: AppTheme.subtleText(context),
                               fontSize: 11,
                             ),
                             textAlign: TextAlign.center,
@@ -1983,9 +2031,12 @@ class _BookingDetailPage extends StatelessWidget {
                   if (booking.paymentProofUrl != null &&
                       booking.paymentProofUrl!.isNotEmpty) ...[
                     const SizedBox(height: 8),
-                    const Text(
+                    Text(
                       'Cubit/scroll pada gambar untuk zoom.',
-                      style: TextStyle(color: AppTheme.textMuted, fontSize: 10),
+                      style: TextStyle(
+                        color: AppTheme.subtleText(context),
+                        fontSize: 10,
+                      ),
                     ),
                   ],
                 ],

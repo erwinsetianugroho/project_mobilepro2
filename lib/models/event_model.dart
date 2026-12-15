@@ -4,7 +4,8 @@ class EventModel {
   final String id;
   final String title;
   final String category; // 'turnamen' | 'kegiatan'
-  final List<String> sportTypes; // 'futsal' | 'badminton' | 'basket' | 'voli' | 'padel'
+  final List<String>
+  sportTypes; // 'futsal' | 'badminton' | 'basket' | 'voli' | 'padel'
   final DateTime eventDate;
   final String? startTime;
   final String? endTime;
@@ -59,7 +60,8 @@ class EventModel {
     }
   }
 
-  DateTime get dateOnly => DateTime(eventDate.year, eventDate.month, eventDate.day);
+  DateTime get dateOnly =>
+      DateTime(eventDate.year, eventDate.month, eventDate.day);
 
   DateTime get _today {
     final now = DateTime.now();

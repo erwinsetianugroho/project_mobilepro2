@@ -33,8 +33,8 @@ class ProfileModel {
       kategori: json['kategori'] as String? ?? 'umum',
       role: json['role'] as String? ?? 'user',
       avatarUrl: json['avatar_url'] as String?,
-      createdAt: json['created_at'] != null 
-          ? DateTime.tryParse(json['created_at'] as String) 
+      createdAt: json['created_at'] != null
+          ? DateTime.tryParse(json['created_at'] as String)
           : null,
     );
   }

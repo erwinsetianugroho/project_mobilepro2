@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ubsi_sport/core/theme/app_theme.dart';
+import 'package:ubsi_sport/core/theme/theme_controller.dart';
 import 'package:ubsi_sport/models/profile_model.dart';
 import 'package:ubsi_sport/services/auth_service.dart';
 import 'package:ubsi_sport/services/booking_service.dart';
@@ -64,7 +65,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final isMahasiswa = widget.profile.isMahasiswa;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F7FC),
+      backgroundColor: AppTheme.pageBg(context),
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
         child: Column(
@@ -86,6 +87,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: _buildInfoSection(userEmail, isMahasiswa),
+            ),
+
+            const SizedBox(height: 20),
+
+            // Tampilan / tema
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: _buildAppearanceSection(),
             ),
 
             const SizedBox(height: 20),
@@ -354,15 +363,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildStatsCard(bool isMahasiswa) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE2EAF4)),
+        border: Border.all(color: AppTheme.border(context)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withOpacity(0.08),
+            color: (isDark ? Colors.black : const Color(0xFF0F172A))
+                .withOpacity(isDark ? 0.22 : 0.08),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -377,14 +388,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
             label: 'Total Sewa',
             value: _isLoadingStats ? '...' : '$_totalBookings x',
           ),
-          Container(width: 1, height: 38, color: const Color(0xFFD6E0EC)),
+          Container(width: 1, height: 38, color: AppTheme.mutedBorder(context)),
           _buildStatItem(
             icon: Icons.verified_rounded,
             iconColor: const Color(0xFF10B981),
             label: 'Status Akun',
             value: 'Aktif',
           ),
-          Container(width: 1, height: 38, color: const Color(0xFFD6E0EC)),
+          Container(width: 1, height: 38, color: AppTheme.mutedBorder(context)),
           _buildStatItem(
             icon: Icons.local_offer_rounded,
             iconColor: const Color(0xFFF59E0B),
@@ -408,18 +419,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SizedBox(height: 6),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w800,
-            color: AppTheme.textDark,
+            color: Theme.of(context).colorScheme.onSurface,
           ),
         ),
         const SizedBox(height: 2),
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 11,
-            color: AppTheme.textMuted,
+            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.68),
             fontWeight: FontWeight.w600,
           ),
         ),
@@ -428,15 +439,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildInfoSection(String userEmail, bool isMahasiswa) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF162B45) : Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE2EAF4)),
+        border: Border.all(
+          color: isDark ? const Color(0xFF27486E) : const Color(0xFFE2EAF4),
+        ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withOpacity(0.08),
+            color: (isDark ? Colors.black : const Color(0xFF0F172A))
+                .withOpacity(isDark ? 0.22 : 0.08),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -445,16 +460,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(Icons.badge_rounded, color: Color(0xFF0D6EFD), size: 20),
-              SizedBox(width: 8),
+              const Icon(
+                Icons.badge_rounded,
+                color: Color(0xFF0D6EFD),
+                size: 20,
+              ),
+              const SizedBox(width: 8),
               Text(
                 'Informasi Akun',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textDark,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ],
@@ -467,11 +486,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               value: widget.profile.nim!,
               isHighlight: true,
             ),
-            const Divider(
+            Divider(
               height: 24,
               thickness: 1,
               indent: 54,
-              color: Color(0xFFDCE5F2),
+              color: isDark ? const Color(0xFF2D4F75) : const Color(0xFFDCE5F2),
             ),
           ],
           _buildInfoTile(
@@ -479,22 +498,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
             label: 'Email Terdaftar',
             value: userEmail,
           ),
-          const Divider(
+          Divider(
             height: 24,
             thickness: 1,
             indent: 54,
-            color: Color(0xFFDCE5F2),
+            color: isDark ? const Color(0xFF2D4F75) : const Color(0xFFDCE5F2),
           ),
           _buildInfoTile(
             icon: Icons.phone_android_rounded,
             label: 'No. WhatsApp / HP',
             value: widget.profile.phone ?? '-',
           ),
-          const Divider(
+          Divider(
             height: 24,
             thickness: 1,
             indent: 54,
-            color: Color(0xFFDCE5F2),
+            color: isDark ? const Color(0xFF2D4F75) : const Color(0xFFDCE5F2),
           ),
           _buildInfoTile(
             icon: Icons.location_city_rounded,
@@ -512,21 +531,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
     required String value,
     bool isHighlight = false,
   }) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Row(
       children: [
         Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: isHighlight
-                ? const Color(0xFFEFF6FF)
-                : const Color(0xFFF8FAFC),
+                ? (isDark ? const Color(0xFF11243B) : const Color(0xFFEFF6FF))
+                : (isDark ? const Color(0xFF11243B) : const Color(0xFFF8FAFC)),
             borderRadius: BorderRadius.circular(14),
           ),
           child: Icon(
             icon,
             color: isHighlight
-                ? const Color(0xFF0D6EFD)
-                : const Color(0xFF64748B),
+                ? const Color(0xFF5EA2FF)
+                : (isDark ? const Color(0xFFB6C7DA) : const Color(0xFF64748B)),
             size: 20,
           ),
         ),
@@ -537,9 +557,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             children: [
               Text(
                 label,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11,
-                  color: AppTheme.textMuted,
+                  color: isDark ? const Color(0xFFB6C7DA) : AppTheme.textMuted,
                   fontWeight: FontWeight.w600,
                 ),
               ),
@@ -550,8 +570,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
                   color: isHighlight
-                      ? const Color(0xFF0D6EFD)
-                      : AppTheme.textDark,
+                      ? const Color(0xFF5EA2FF)
+                      : Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ],
@@ -561,16 +581,134 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  Widget _buildAppearanceSection() {
+    final controller = ThemeController.instance;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final cardColor = isDark ? const Color(0xFF162B45) : Colors.white;
+    final borderColor = isDark
+        ? const Color(0xFF27486E)
+        : const Color(0xFFE2EAF4);
+    final titleColor = isDark ? const Color(0xFFF8FAFC) : AppTheme.textDark;
+    final subtitleColor = isDark ? const Color(0xFFB6C7DA) : AppTheme.textMuted;
+
+    return AnimatedBuilder(
+      animation: controller,
+      builder: (context, _) {
+        final mode = controller.mode;
+        return Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: cardColor,
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: borderColor),
+            boxShadow: [
+              BoxShadow(
+                color: (isDark ? Colors.black : const Color(0xFF0F172A))
+                    .withOpacity(isDark ? 0.22 : 0.08),
+                blurRadius: 20,
+                offset: const Offset(0, 8),
+              ),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(
+                    Icons.dark_mode_rounded,
+                    color: const Color(0xFF0D6EFD),
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  Text(
+                    'Tampilan',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w800,
+                      color: titleColor,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Default mengikuti sistem. Aktifkan mode gelap untuk tampilan hitam dengan kartu biru tua.',
+                style: TextStyle(fontSize: 12, color: subtitleColor),
+              ),
+              const SizedBox(height: 14),
+              SegmentedButton<ThemeMode>(
+                segments: const [
+                  ButtonSegment<ThemeMode>(
+                    value: ThemeMode.system,
+                    icon: Icon(Icons.brightness_auto_rounded, size: 16),
+                    label: Text('Sistem'),
+                  ),
+                  ButtonSegment<ThemeMode>(
+                    value: ThemeMode.dark,
+                    icon: Icon(Icons.dark_mode_rounded, size: 16),
+                    label: Text('Gelap'),
+                  ),
+                ],
+                selected: {
+                  mode == ThemeMode.dark ? ThemeMode.dark : ThemeMode.system,
+                },
+                showSelectedIcon: false,
+                onSelectionChanged: (selection) {
+                  controller.setMode(selection.first);
+                },
+                style: ButtonStyle(
+                  visualDensity: VisualDensity.compact,
+                  backgroundColor: WidgetStateProperty.resolveWith((states) {
+                    if (states.contains(WidgetState.selected)) {
+                      return isDark
+                          ? const Color(0xFF1E4F86)
+                          : AppTheme.primaryBlue;
+                    }
+                    return isDark
+                        ? const Color(0xFF11243B)
+                        : const Color(0xFFF1F5F9);
+                  }),
+                  foregroundColor: WidgetStateProperty.resolveWith((states) {
+                    if (states.contains(WidgetState.selected))
+                      return Colors.white;
+                    return isDark
+                        ? const Color(0xFFD9E8FA)
+                        : const Color(0xFF475569);
+                  }),
+                  side: WidgetStatePropertyAll(
+                    BorderSide(
+                      color: isDark
+                          ? const Color(0xFF27486E)
+                          : const Color(0xFFDCE5F2),
+                    ),
+                  ),
+                  textStyle: const WidgetStatePropertyAll(
+                    TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
   Widget _buildSupportSection() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: isDark ? const Color(0xFF162B45) : Colors.white,
         borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: const Color(0xFFE2EAF4)),
+        border: Border.all(
+          color: isDark ? const Color(0xFF27486E) : const Color(0xFFE2EAF4),
+        ),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withOpacity(0.08),
+            color: (isDark ? Colors.black : const Color(0xFF0F172A))
+                .withOpacity(isDark ? 0.22 : 0.08),
             blurRadius: 20,
             offset: const Offset(0, 8),
           ),
@@ -579,20 +717,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Row(
+          Row(
             children: [
-              Icon(
+              const Icon(
                 Icons.help_outline_rounded,
                 color: Color(0xFF0D6EFD),
                 size: 20,
               ),
-              SizedBox(width: 8),
+              const SizedBox(width: 8),
               Text(
                 'Pusat Bantuan & Info',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textDark,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ],
@@ -608,11 +746,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               );
             },
           ),
-          const Divider(
+          Divider(
             height: 22,
             thickness: 1,
             indent: 48,
-            color: Color(0xFFDCE5F2),
+            color: Theme.of(context).brightness == Brightness.dark
+                ? const Color(0xFF2D4F75)
+                : const Color(0xFFDCE5F2),
           ),
           _buildActionTile(
             icon: Icons.support_agent_rounded,
@@ -646,26 +786,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFFF1F5F9),
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFF1A3558)
+                    : const Color(0xFFF1F5F9),
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(icon, color: const Color(0xFF475569), size: 18),
+              child: Icon(
+                icon,
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFFD7E6F7)
+                    : const Color(0xFF475569),
+                size: 18,
+              ),
             ),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w700,
-                  color: AppTheme.textDark,
+                  color: Theme.of(context).colorScheme.onSurface,
                 ),
               ),
             ),
-            const Icon(
+            Icon(
               Icons.arrow_forward_ios_rounded,
               size: 14,
-              color: Colors.grey,
+              color: Theme.of(context).colorScheme.onSurface.withOpacity(0.45),
             ),
           ],
         ),
@@ -674,13 +822,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Widget _buildLogoutButton() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       height: 52,
       decoration: BoxDecoration(
-        color: const Color(0xFFFEE2E2),
+        color: isDark ? const Color(0xFF3A1D24) : const Color(0xFFFEE2E2),
         borderRadius: BorderRadius.circular(26),
-        border: Border.all(color: const Color(0xFFFECACA)),
+        border: Border.all(
+          color: isDark ? const Color(0xFF7F2A3A) : const Color(0xFFFECACA),
+        ),
       ),
       child: TextButton.icon(
         onPressed: _showLogoutDialog,
@@ -773,23 +924,23 @@ class _LogoutDialogState extends State<_LogoutDialog> {
               ),
             ),
             const SizedBox(height: 18),
-            const Text(
+            Text(
               'Keluar Akun?',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w900,
-                color: AppTheme.textDark,
+                color: AppTheme.titleText(context),
               ),
             ),
             const SizedBox(height: 8),
-            const Text(
+            Text(
               'Apakah kamu yakin ingin keluar dari akun UBSI Tegal Sport?',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 13,
                 height: 1.5,
-                color: AppTheme.textMuted,
+                color: AppTheme.subtleText(context),
               ),
             ),
             const SizedBox(height: 24),

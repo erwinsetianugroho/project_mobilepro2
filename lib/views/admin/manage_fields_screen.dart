@@ -15,7 +15,11 @@ class ManageFieldsScreen extends StatefulWidget {
 
 class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
   final _fieldService = FieldService();
-  final _currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp', decimalDigits: 0);
+  final _currencyFormat = NumberFormat.currency(
+    locale: 'id_ID',
+    symbol: 'Rp',
+    decimalDigits: 0,
+  );
 
   List<FieldModel> _fields = [];
   bool _isLoading = true;
@@ -82,7 +86,7 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFEEF3FA),
+      backgroundColor: AppTheme.pageBg(context),
       appBar: AppBar(
         title: const Text('Kelola Lapangan'),
         backgroundColor: const Color(0xFF0A192F),
@@ -104,7 +108,10 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
           backgroundColor: AppTheme.primaryBlue,
           foregroundColor: Colors.white,
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Tambah Lapangan', style: TextStyle(fontWeight: FontWeight.bold)),
+          label: const Text(
+            'Tambah Lapangan',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
       ),
       body: RefreshIndicator(
@@ -113,33 +120,42 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
         child: _isLoading
             ? const Center(child: CircularProgressIndicator())
             : _fields.isEmpty
-                ? ListView(
-                    physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                    padding: const EdgeInsets.fromLTRB(32, 32, 32, 180),
-                    children: const [
-                      SizedBox(height: 80),
-                      Icon(Icons.stadium_outlined, size: 64, color: AppTheme.textMuted),
-                      SizedBox(height: 14),
-                      Text(
-                        'Belum Ada Lapangan',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                      ),
-                      SizedBox(height: 6),
-                      Text(
-                        'Tekan tombol "Tambah Lapangan" untuk membuat lapangan baru.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
-                      ),
-                    ],
-                  )
-                : ListView.separated(
-                    physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 180),
-                    itemCount: _fields.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) => _buildFieldCard(_fields[index]),
+            ? ListView(
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
+                padding: const EdgeInsets.fromLTRB(32, 32, 32, 180),
+                children: const [
+                  SizedBox(height: 80),
+                  Icon(
+                    Icons.stadium_outlined,
+                    size: 64,
+                    color: AppTheme.textMuted,
                   ),
+                  SizedBox(height: 14),
+                  Text(
+                    'Belum Ada Lapangan',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                  SizedBox(height: 6),
+                  Text(
+                    'Tekan tombol "Tambah Lapangan" untuk membuat lapangan baru.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                  ),
+                ],
+              )
+            : ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 180),
+                itemCount: _fields.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemBuilder: (context, index) =>
+                    _buildFieldCard(_fields[index]),
+              ),
       ),
     );
   }
@@ -175,17 +191,10 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
                     width: 76,
                     height: 86,
                     fit: BoxFit.cover,
-                    errorBuilder: (_, __, ___) => FieldArtwork(
-                      field: field,
-                      width: 76,
-                      height: 86,
-                    ),
+                    errorBuilder: (_, __, ___) =>
+                        FieldArtwork(field: field, width: 76, height: 86),
                   )
-                : FieldArtwork(
-                    field: field,
-                    width: 76,
-                    height: 86,
-                  ),
+                : FieldArtwork(field: field, width: 76, height: 86),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -199,20 +208,23 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
                         field.name,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontWeight: FontWeight.w900,
                           fontSize: 15,
-                          color: AppTheme.textDark,
+                          color: AppTheme.titleText(context),
                           letterSpacing: -0.1,
                         ),
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
                       decoration: BoxDecoration(
                         color: field.isActive
                             ? const Color(0xFFDCFCE7)
-                            : const Color(0xFFF1F5F9),
+                            : AppTheme.cardSurfaceAlt(context),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
@@ -222,7 +234,7 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
                           fontWeight: FontWeight.w800,
                           color: field.isActive
                               ? const Color(0xFF15803D)
-                              : const Color(0xFF475569),
+                              : AppTheme.bodyText(context),
                         ),
                       ),
                     ),
@@ -242,21 +254,36 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
                 const SizedBox(height: 8),
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF8FAFC),
+                    color: Theme.of(context).scaffoldBackgroundColor,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(color: const Color(0xFFEEF2F7)),
                   ),
                   child: Column(
                     children: [
-                      _buildPriceRow('Siang Umum', _currencyFormat.format(field.hargaUmum)),
+                      _buildPriceRow(
+                        'Siang Umum',
+                        _currencyFormat.format(field.hargaUmum),
+                      ),
                       const SizedBox(height: 4),
-                      _buildPriceRow('Siang Mhs', _currencyFormat.format(field.hargaMahasiswa)),
+                      _buildPriceRow(
+                        'Siang Mhs',
+                        _currencyFormat.format(field.hargaMahasiswa),
+                      ),
                       const SizedBox(height: 4),
-                      _buildPriceRow('Malam Umum', _currencyFormat.format(field.getNightPrice(false))),
+                      _buildPriceRow(
+                        'Malam Umum',
+                        _currencyFormat.format(field.getNightPrice(false)),
+                      ),
                       const SizedBox(height: 4),
-                      _buildPriceRow('Malam Mhs', _currencyFormat.format(field.getNightPrice(true))),
+                      _buildPriceRow(
+                        'Malam Mhs',
+                        _currencyFormat.format(field.getNightPrice(true)),
+                      ),
                     ],
                   ),
                 ),
@@ -264,8 +291,14 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
             ),
           ),
           PopupMenuButton<String>(
-            icon: const Icon(Icons.more_vert_rounded, color: Color(0xFF475569), size: 20),
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+            icon: const Icon(
+              Icons.more_vert_rounded,
+              color: Color(0xFF475569),
+              size: 20,
+            ),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(14),
+            ),
             onSelected: (value) {
               if (value == 'edit') {
                 _openForm(field);
@@ -278,7 +311,11 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
                 value: 'edit',
                 child: Row(
                   children: [
-                    Icon(Icons.edit_rounded, size: 18, color: AppTheme.primaryBlue),
+                    Icon(
+                      Icons.edit_rounded,
+                      size: 18,
+                      color: AppTheme.primaryBlue,
+                    ),
                     SizedBox(width: 8),
                     Text('Edit'),
                   ],
@@ -288,7 +325,11 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
                 value: 'delete',
                 child: Row(
                   children: [
-                    Icon(Icons.delete_outline_rounded, size: 18, color: AppTheme.statusDanger),
+                    Icon(
+                      Icons.delete_outline_rounded,
+                      size: 18,
+                      color: AppTheme.statusDanger,
+                    ),
                     SizedBox(width: 8),
                     Text('Hapus'),
                   ],
@@ -332,10 +373,7 @@ class _DeleteFieldDialog extends StatefulWidget {
   final FieldModel field;
   final Future<void> Function() onDelete;
 
-  const _DeleteFieldDialog({
-    required this.field,
-    required this.onDelete,
-  });
+  const _DeleteFieldDialog({required this.field, required this.onDelete});
 
   @override
   State<_DeleteFieldDialog> createState() => _DeleteFieldDialogState();
@@ -403,23 +441,23 @@ class _DeleteFieldDialogState extends State<_DeleteFieldDialog> {
               ),
             ),
             const SizedBox(height: 18),
-            const Text(
+            Text(
               'Hapus Lapangan?',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 20,
                 fontWeight: FontWeight.w900,
-                color: AppTheme.textDark,
+                color: AppTheme.titleText(context),
               ),
             ),
             const SizedBox(height: 8),
             Text(
               '"${widget.field.name}" akan dihapus permanen. Riwayat booking terkait bisa ikut terpengaruh.',
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 1.5,
-                color: AppTheme.textMuted,
+                color: AppTheme.subtleText(context),
               ),
             ),
             const SizedBox(height: 24),
@@ -429,9 +467,11 @@ class _DeleteFieldDialogState extends State<_DeleteFieldDialog> {
                   child: SizedBox(
                     height: 48,
                     child: OutlinedButton(
-                      onPressed: _isDeleting ? null : () => Navigator.pop(context, false),
+                      onPressed: _isDeleting
+                          ? null
+                          : () => Navigator.pop(context, false),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF64748B),
+                        foregroundColor: AppTheme.subtleText(context),
                         side: const BorderSide(color: Color(0xFFE2E8F0)),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
@@ -453,7 +493,8 @@ class _DeleteFieldDialogState extends State<_DeleteFieldDialog> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.statusDanger,
                         foregroundColor: Colors.white,
-                        disabledBackgroundColor: AppTheme.statusDanger.withOpacity(0.65),
+                        disabledBackgroundColor: AppTheme.statusDanger
+                            .withOpacity(0.65),
                         disabledForegroundColor: Colors.white,
                         elevation: 0,
                         shape: RoundedRectangleBorder(

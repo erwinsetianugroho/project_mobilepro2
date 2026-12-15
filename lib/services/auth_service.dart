@@ -66,21 +66,29 @@ class AuthService {
       final meta = user.userMetadata ?? {};
       final newProfile = {
         'id': user.id,
-        'full_name': meta['full_name'] ?? (user.email != null ? user.email!.split('@').first : 'Pengguna'),
+        'full_name':
+            meta['full_name'] ??
+            (user.email != null ? user.email!.split('@').first : 'Pengguna'),
         'phone': meta['phone'],
         'nim': meta['nim'],
         'kategori': meta['kategori'] ?? 'umum',
         'role': meta['role'] ?? 'user',
       };
 
-      final inserted = await _supabase.from('profiles').upsert(newProfile).select().single();
+      final inserted = await _supabase
+          .from('profiles')
+          .upsert(newProfile)
+          .select()
+          .single();
       return ProfileModel.fromJson(inserted);
     } catch (e) {
       // Fallback in-memory agar pengguna yang login tidak pernah terjebak/terlempar keluar
       final meta = user.userMetadata ?? {};
       return ProfileModel(
         id: user.id,
-        fullName: meta['full_name'] ?? (user.email != null ? user.email!.split('@').first : 'Pengguna'),
+        fullName:
+            meta['full_name'] ??
+            (user.email != null ? user.email!.split('@').first : 'Pengguna'),
         phone: meta['phone'],
         nim: meta['nim'],
         kategori: meta['kategori'] ?? 'umum',

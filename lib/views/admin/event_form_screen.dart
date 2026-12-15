@@ -397,10 +397,10 @@ class _EventFormScreenState extends State<EventFormScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
-            color: AppTheme.textDark,
+            color: AppTheme.titleText(context),
           ),
         ),
         const SizedBox(height: 6),
@@ -416,7 +416,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: AppTheme.border(context)),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF0F172A).withOpacity(0.06),
@@ -459,10 +459,10 @@ class _EventFormScreenState extends State<EventFormScreen> {
                   const SizedBox(width: 10),
                   Text(
                     title,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.textDark,
+                      color: AppTheme.titleText(context),
                     ),
                   ),
                 ],
@@ -545,7 +545,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
           style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
-            color: selected ? Colors.white : AppTheme.textDark,
+            color: selected ? Colors.white : AppTheme.titleText(context),
           ),
         ),
       ),
@@ -559,9 +559,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         decoration: BoxDecoration(
-          color: const Color(0xFFF4F7FC),
+          color: AppTheme.cardSurfaceAlt(context),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(color: AppTheme.border(context)),
         ),
         child: Row(
           children: [
@@ -574,12 +574,15 @@ class _EventFormScreenState extends State<EventFormScreen> {
             Expanded(
               child: Text(
                 _formatDate(_eventDate),
-                style: const TextStyle(fontSize: 13, color: AppTheme.textDark),
+                style: TextStyle(
+                  fontSize: 13,
+                  color: AppTheme.titleText(context),
+                ),
               ),
             ),
-            const Icon(
+            Icon(
               Icons.arrow_drop_down_rounded,
-              color: AppTheme.textMuted,
+              color: AppTheme.subtleText(context),
             ),
           ],
         ),
@@ -595,9 +598,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
         decoration: BoxDecoration(
-          color: const Color(0xFFF4F7FC),
+          color: AppTheme.cardSurfaceAlt(context),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          border: Border.all(color: AppTheme.border(context)),
         ),
         child: Row(
           children: [
@@ -629,10 +632,10 @@ class _EventFormScreenState extends State<EventFormScreen> {
                     }
                   });
                 },
-                child: const Icon(
+                child: Icon(
                   Icons.close_rounded,
                   size: 16,
-                  color: AppTheme.textMuted,
+                  color: AppTheme.subtleText(context),
                 ),
               ),
           ],
@@ -650,7 +653,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF4F7FC),
+        color: AppTheme.cardSurfaceAlt(context),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -661,18 +664,18 @@ class _EventFormScreenState extends State<EventFormScreen> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.textDark,
+                    color: AppTheme.titleText(context),
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
-                    color: AppTheme.textMuted,
+                    color: AppTheme.subtleText(context),
                   ),
                 ),
               ],
@@ -696,9 +699,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
           height: 170,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: const Color(0xFFF4F7FC),
+            color: AppTheme.cardSurfaceAlt(context),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(color: AppTheme.border(context)),
           ),
           child: Stack(
             fit: StackFit.expand,
@@ -785,7 +788,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFEEF3FA),
+      backgroundColor: AppTheme.pageBg(context),
       appBar: AppBar(
         title: Text(_isEdit ? 'Edit Kegiatan' : 'Tambah Kegiatan'),
         backgroundColor: const Color(0xFF0A192F),
@@ -801,7 +804,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
             Container(
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(color: AppTheme.border(context)),
                 boxShadow: [
                   BoxShadow(
                     color: const Color(0xFF0F172A).withOpacity(0.08),
@@ -827,9 +830,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 'Judul Kegiatan',
                 TextFormField(
                   controller: _titleController,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: AppTheme.textDark,
+                    color: AppTheme.titleText(context),
                   ),
                   textCapitalization: TextCapitalization.words,
                   decoration: _inputDecoration(
@@ -860,9 +863,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 'Lokasi',
                 TextFormField(
                   controller: _locationController,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: AppTheme.textDark,
+                    color: AppTheme.titleText(context),
                   ),
                   decoration: _inputDecoration(
                     hint: 'Contoh: Kampus UBSI Tegal',
@@ -905,9 +908,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 'Deskripsi',
                 TextFormField(
                   controller: _descriptionController,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: AppTheme.textDark,
+                    color: AppTheme.titleText(context),
                   ),
                   maxLines: 4,
                   textCapitalization: TextCapitalization.sentences,
@@ -923,9 +926,9 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 'Link Pendaftaran / Info (opsional)',
                 TextFormField(
                   controller: _registrationUrlController,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: AppTheme.textDark,
+                    color: AppTheme.titleText(context),
                   ),
                   keyboardType: TextInputType.url,
                   decoration: _inputDecoration(hint: 'https://...'),

@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:intl/intl.dart';
@@ -17,7 +18,11 @@ class PaymentScreen extends StatefulWidget {
 
 class _PaymentScreenState extends State<PaymentScreen> {
   final _bookingService = BookingService();
-  final _currencyFormat = NumberFormat.currency(locale: 'id_ID', symbol: 'Rp', decimalDigits: 0);
+  final _currencyFormat = NumberFormat.currency(
+    locale: 'id_ID',
+    symbol: 'Rp',
+    decimalDigits: 0,
+  );
 
   XFile? _pickedImage;
   Uint8List? _pickedBytes;
@@ -27,7 +32,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
 
   Future<void> _pickImage(ImageSource source) async {
     try {
-      final picked = await ImagePicker().pickImage(source: source, imageQuality: 85);
+      final picked = await ImagePicker().pickImage(
+        source: source,
+        imageQuality: 85,
+      );
       if (picked == null) return;
       final bytes = await picked.readAsBytes();
       if (!mounted) return;
@@ -56,7 +64,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
         child: Wrap(
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_camera_rounded, color: AppTheme.primaryBlue),
+              leading: const Icon(
+                Icons.photo_camera_rounded,
+                color: AppTheme.primaryBlue,
+              ),
               title: const Text('Ambil Foto Kamera'),
               onTap: () {
                 Navigator.pop(context);
@@ -64,7 +75,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library_rounded, color: AppTheme.primaryBlue),
+              leading: const Icon(
+                Icons.photo_library_rounded,
+                color: AppTheme.primaryBlue,
+              ),
               title: const Text('Pilih dari Galeri'),
               onTap: () {
                 Navigator.pop(context);
@@ -90,7 +104,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Bukti pembayaran berhasil dikirim. Menunggu verifikasi admin.'),
+          content: Text(
+            'Bukti pembayaran berhasil dikirim. Menunggu verifikasi admin.',
+          ),
           backgroundColor: AppTheme.statusSuccess,
         ),
       );
@@ -101,7 +117,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
       String message = 'Gagal mengunggah bukti: $raw';
       if (raw.contains('Bucket not found')) {
         message = 'Storage "payment-proofs" belum tersedia. Buat bucket tersebut di Supabase Storage dan atur sebagai public.';
-      } else if (raw.contains('maksimal 5 MB') || raw.contains('Payload too large')) {
+      } else if (raw.contains('maksimal 5 MB') ||
+          raw.contains('Payload too large')) {
         message = 'Ukuran bukti bayar terlalu besar. Maksimal 5 MB.';
       } else if (raw.contains('row-level security')) {
         message = 'Akses upload ditolak. Periksa policy Storage & tabel bookings di Supabase.';
@@ -121,14 +138,23 @@ class _PaymentScreenState extends State<PaymentScreen> {
   @override
   Widget build(BuildContext context) {
     final booking = widget.booking;
-    final formattedDate = DateFormat('EEEE, dd MMM yyyy', 'id_ID').format(booking.bookingDate);
+    final formattedDate = DateFormat(
+      'EEEE, dd MMM yyyy',
+      'id_ID',
+    ).format(booking.bookingDate);
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F7FC),
       appBar: AppBar(
-        title: const Text('Pembayaran'),
-        backgroundColor: Colors.white,
-        foregroundColor: AppTheme.textDark,
+        title: Text(
+          'Pembayaran',
+          style: TextStyle(
+            color: AppTheme.titleText(context),
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        backgroundColor: AppTheme.cardSurface(context),
+        foregroundColor: AppTheme.titleText(context),
         elevation: 0,
         centerTitle: true,
       ),
@@ -140,7 +166,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
           children: [
             _buildSummaryCard(booking, formattedDate),
             const SizedBox(height: 20),
-            if (_isCash) _buildCashInfo() else ...[
+            if (_isCash)
+              _buildCashInfo()
+            else ...[
               _buildBankInfo(),
               const SizedBox(height: 20),
               _buildUploadSection(booking),
@@ -176,10 +204,17 @@ class _PaymentScreenState extends State<PaymentScreen> {
             children: [
               const Text(
                 'Detail Pesanan',
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: AppTheme.textDark),
+                style: TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w900,
+                  color: AppTheme.textDark,
+                ),
               ),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
                 decoration: BoxDecoration(
                   color: booking.statusColor.withOpacity(0.12),
                   borderRadius: BorderRadius.circular(12),
@@ -196,7 +231,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
             ],
           ),
           const Divider(height: 28, color: Color(0xFFF1F5F9)),
-          _buildSummaryRow('Lapangan', booking.field?.name ?? 'Lapangan Olahraga'),
+          _buildSummaryRow(
+            'Lapangan',
+            booking.field?.name ?? 'Lapangan Olahraga',
+          ),
           const SizedBox(height: 8),
           _buildSummaryRow('Tanggal', formattedDate),
           const SizedBox(height: 8),
@@ -215,7 +253,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
             children: [
               const Text(
                 'Total Bayar',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: AppTheme.textDark),
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textDark,
+                ),
               ),
               Text(
                 _currencyFormat.format(booking.totalPrice),
@@ -236,12 +278,19 @@ class _PaymentScreenState extends State<PaymentScreen> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: const TextStyle(color: AppTheme.textMuted, fontSize: 13)),
+        Text(
+          label,
+          style: TextStyle(color: AppTheme.subtleText(context), fontSize: 13),
+        ),
         Flexible(
           child: Text(
             value,
             textAlign: TextAlign.right,
-            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 13, color: AppTheme.textDark),
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 13,
+              color: AppTheme.textDark,
+            ),
           ),
         ),
       ],
@@ -260,11 +309,19 @@ class _PaymentScreenState extends State<PaymentScreen> {
         children: const [
           Row(
             children: [
-              Icon(Icons.account_balance_rounded, color: Color(0xFF00D2FF), size: 20),
+              Icon(
+                Icons.account_balance_rounded,
+                color: Color(0xFF00D2FF),
+                size: 20,
+              ),
               SizedBox(width: 8),
               Text(
                 'Transfer Pembayaran',
-                style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14),
+                style: TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                  fontSize: 14,
+                ),
               ),
             ],
           ),
@@ -303,11 +360,19 @@ class _PaymentScreenState extends State<PaymentScreen> {
       ),
       child: Column(
         children: const [
-          Icon(Icons.point_of_sale_rounded, color: AppTheme.primaryBlue, size: 42),
+          Icon(
+            Icons.point_of_sale_rounded,
+            color: AppTheme.primaryBlue,
+            size: 42,
+          ),
           SizedBox(height: 12),
           Text(
             'Bayar di Kasir Kampus',
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: AppTheme.textDark),
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w800,
+              color: AppTheme.textDark,
+            ),
           ),
           SizedBox(height: 6),
           Text(
@@ -321,14 +386,19 @@ class _PaymentScreenState extends State<PaymentScreen> {
   }
 
   Widget _buildUploadSection(BookingModel booking) {
-    final hasExistingProof = booking.paymentProofUrl != null && booking.paymentProofUrl!.isNotEmpty;
+    final hasExistingProof =
+        booking.paymentProofUrl != null && booking.paymentProofUrl!.isNotEmpty;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         const Text(
           'Unggah Bukti Bayar',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: AppTheme.textDark),
+          style: TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.w800,
+            color: AppTheme.textDark,
+          ),
         ),
         const SizedBox(height: 10),
         GestureDetector(
@@ -337,7 +407,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppTheme.cardSurface(context),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: const Color(0xFF00D2FF).withOpacity(0.5),
@@ -347,8 +417,8 @@ class _PaymentScreenState extends State<PaymentScreen> {
             child: _pickedImage != null
                 ? _buildPickedPreview()
                 : hasExistingProof
-                    ? _buildExistingProof(booking.paymentProofUrl!)
-                    : _buildEmptyDropzone(),
+                ? _buildExistingProof(booking.paymentProofUrl!)
+                : _buildEmptyDropzone(),
           ),
         ),
       ],
@@ -366,7 +436,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   width: double.infinity,
                   alignment: Alignment.center,
                   color: const Color(0xFFEFF6FF),
-                  child: const Icon(Icons.image_outlined, size: 40, color: Color(0xFF0D6EFD)),
+                  child: const Icon(
+                    Icons.image_outlined,
+                    size: 40,
+                    color: Color(0xFF0D6EFD),
+                  ),
                 )
               : Image.memory(
                   _pickedBytes!,
@@ -378,7 +452,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
         const SizedBox(height: 8),
         const Text(
           'Klik untuk ganti bukti transfer',
-          style: TextStyle(color: Color(0xFF0D6EFD), fontSize: 12, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Color(0xFF0D6EFD),
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ],
     );
@@ -398,9 +476,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
               height: 160,
               alignment: Alignment.center,
               color: const Color(0xFFEFF6FF),
-              child: const Text(
+              child: Text(
                 'Bukti bayar sudah diunggah',
-                style: TextStyle(color: AppTheme.textMuted, fontSize: 12),
+                style: TextStyle(
+                  color: AppTheme.subtleText(context),
+                  fontSize: 12,
+                ),
               ),
             ),
           ),
@@ -408,7 +489,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
         const SizedBox(height: 8),
         const Text(
           'Klik untuk ganti bukti transfer',
-          style: TextStyle(color: Color(0xFF0D6EFD), fontSize: 12, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Color(0xFF0D6EFD),
+            fontSize: 12,
+            fontWeight: FontWeight.bold,
+          ),
         ),
       ],
     );
@@ -423,12 +508,20 @@ class _PaymentScreenState extends State<PaymentScreen> {
             color: Color(0xFFEFF6FF),
             shape: BoxShape.circle,
           ),
-          child: const Icon(Icons.camera_alt_rounded, color: Color(0xFF0D6EFD), size: 30),
+          child: const Icon(
+            Icons.camera_alt_rounded,
+            color: Color(0xFF0D6EFD),
+            size: 30,
+          ),
         ),
         const SizedBox(height: 10),
         const Text(
           'Pilih Bukti Pembayaran',
-          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: Color(0xFF0D6EFD)),
+          style: TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: Color(0xFF0D6EFD),
+          ),
         ),
         const SizedBox(height: 4),
         const Text(
@@ -451,17 +544,26 @@ class _PaymentScreenState extends State<PaymentScreen> {
         style: ElevatedButton.styleFrom(
           backgroundColor: AppTheme.primaryBlue,
           disabledBackgroundColor: const Color(0xFFCBD5E1),
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(26),
+          ),
         ),
         child: _isUploading
             ? const SizedBox(
                 width: 22,
                 height: 22,
-                child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2.5),
+                child: CircularProgressIndicator(
+                  color: Colors.white,
+                  strokeWidth: 2.5,
+                ),
               )
             : const Text(
                 'Kirim Bukti Pembayaran',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold, color: Colors.white),
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
               ),
       ),
     );

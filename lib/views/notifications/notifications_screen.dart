@@ -25,11 +25,17 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFEEF3FA),
+      backgroundColor: AppTheme.pageBg(context),
       appBar: AppBar(
-        title: const Text('Notifikasi'),
-        backgroundColor: Colors.white,
-        foregroundColor: AppTheme.textDark,
+        title: Text(
+          'Notifikasi',
+          style: TextStyle(
+            color: AppTheme.titleText(context),
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        backgroundColor: AppTheme.cardSurface(context),
+        foregroundColor: AppTheme.titleText(context),
         elevation: 0,
         centerTitle: true,
         actions: [
@@ -148,7 +154,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.cardSurface(context),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Text(
@@ -217,7 +223,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                               style: TextStyle(
                                 fontSize: 13.5,
                                 fontWeight: FontWeight.w800,
-                                color: AppTheme.textDark,
+                                color: AppTheme.titleText(context),
                                 height: 1.25,
                               ),
                             ),
@@ -241,10 +247,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         notification.body,
                         maxLines: 3,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11.5,
                           height: 1.45,
-                          color: AppTheme.textMuted,
+                          color: AppTheme.subtleText(context),
                         ),
                       ),
                       const SizedBox(height: 8),
@@ -258,10 +264,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           const SizedBox(width: 4),
                           Text(
                             _relativeTime(notification.createdAt),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 10.5,
                               fontWeight: FontWeight.w600,
-                              color: AppTheme.textMuted,
+                              color: AppTheme.subtleText(context),
                             ),
                           ),
                           const Spacer(),
@@ -308,7 +314,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.cardSurface(context),
                 shape: BoxShape.circle,
                 boxShadow: [
                   BoxShadow(
@@ -325,21 +331,21 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               ),
             ),
             const SizedBox(height: 18),
-            const Text(
+            Text(
               'Belum Ada Notifikasi',
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w800,
-                color: AppTheme.textDark,
+                color: AppTheme.titleText(context),
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Pengingat jadwal, status pembayaran, dan info event baru akan muncul di sini.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: 12.5,
-                color: AppTheme.textMuted,
+                color: AppTheme.subtleText(context),
                 height: 1.45,
               ),
             ),
@@ -443,7 +449,7 @@ extension _NotificationTypeStyle on AppNotificationType {
       case AppNotificationType.reminder:
         return const Color(0xFFF59E0B);
       case AppNotificationType.system:
-        return const Color(0xFF64748B);
+        return AppTheme.textMuted;
     }
   }
 

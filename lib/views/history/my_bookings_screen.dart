@@ -161,11 +161,17 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFEEF3FA),
+      backgroundColor: AppTheme.pageBg(context),
       appBar: AppBar(
-        title: const Text('Riwayat Pemesanan'),
-        backgroundColor: Colors.white,
-        foregroundColor: AppTheme.textDark,
+        title: Text(
+          'Riwayat Pemesanan',
+          style: TextStyle(
+            color: AppTheme.titleText(context),
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        backgroundColor: AppTheme.cardSurface(context),
+        foregroundColor: AppTheme.titleText(context),
         elevation: 0,
         centerTitle: true,
       ),
@@ -219,7 +225,9 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
           final count = _bookings.where(filter.matches).length;
 
           return Material(
-            color: isSelected ? AppTheme.primaryBlue : Colors.white,
+            color: isSelected
+                ? AppTheme.primaryBlue
+                : AppTheme.cardSurface(context),
             borderRadius: BorderRadius.circular(20),
             child: InkWell(
               onTap: () => setState(() => _selectedFilter = filter),
@@ -232,7 +240,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                   border: Border.all(
                     color: isSelected
                         ? AppTheme.primaryBlue
-                        : const Color(0xFFE2E8F0),
+                        : AppTheme.border(context),
                   ),
                 ),
                 child: Row(
@@ -241,7 +249,9 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                     Text(
                       filter.label,
                       style: TextStyle(
-                        color: isSelected ? Colors.white : AppTheme.textDark,
+                        color: isSelected
+                            ? Colors.white
+                            : AppTheme.titleText(context),
                         fontSize: 11.5,
                         fontWeight: FontWeight.w800,
                       ),
@@ -255,7 +265,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                       decoration: BoxDecoration(
                         color: isSelected
                             ? Colors.white.withOpacity(0.20)
-                            : AppTheme.primaryBlue.withOpacity(0.08),
+                            : AppTheme.primaryBlue.withOpacity(0.10),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: Text(
@@ -303,14 +313,18 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
             Text(
               _selectedFilter.emptyTitle,
               textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.titleText(context),
+              ),
             ),
             const SizedBox(height: 6),
             Text(
               _selectedFilter.emptyMessage,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: AppTheme.textMuted,
+              style: TextStyle(
+                color: AppTheme.subtleText(context),
                 fontSize: 12.5,
                 height: 1.5,
               ),
@@ -344,12 +358,16 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
         borderRadius: BorderRadius.circular(22),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppTheme.cardSurface(context),
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: const Color(0xFFE2E8F0)),
+            border: Border.all(color: AppTheme.border(context)),
             boxShadow: [
               BoxShadow(
-                color: const Color(0xFF0F172A).withOpacity(0.07),
+                color:
+                    (Theme.of(context).brightness == Brightness.dark
+                            ? Colors.black
+                            : const Color(0xFF0F172A))
+                        .withOpacity(0.18),
                 blurRadius: 22,
                 offset: const Offset(0, 10),
               ),
@@ -382,17 +400,18 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                                   item.field?.name ?? 'Lapangan Olahraga',
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontWeight: FontWeight.w800,
                                     fontSize: 15,
+                                    color: AppTheme.titleText(context),
                                   ),
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
                                   item.field?.typeDisplayName ?? 'Lapangan',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
-                                    color: AppTheme.textMuted,
+                                    color: AppTheme.subtleText(context),
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -403,7 +422,7 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                           _buildStatusChip(item),
                         ],
                       ),
-                      const Divider(height: 20, color: Color(0xFFE9EEF5)),
+                      Divider(height: 20, color: AppTheme.mutedBorder(context)),
 
                       // Date & Time Info Panel
                       Container(
@@ -413,9 +432,11 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF7FAFE),
+                          color: AppTheme.cardSurfaceAlt(context),
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: const Color(0xFFE9EEF5)),
+                          border: Border.all(
+                            color: AppTheme.mutedBorder(context),
+                          ),
                         ),
                         child: Column(
                           children: [
@@ -429,9 +450,9 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                                 const SizedBox(width: 6),
                                 Text(
                                   formattedDate,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
-                                    color: AppTheme.textDark,
+                                    color: AppTheme.titleText(context),
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -448,9 +469,9 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                                 const SizedBox(width: 6),
                                 Text(
                                   '${item.startTime.substring(0, 5)} - ${item.endTime.substring(0, 5)} WIB',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 12,
-                                    color: AppTheme.textDark,
+                                    color: AppTheme.titleText(context),
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
@@ -470,9 +491,9 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                               item.paymentMethod == 'kasir_tunai'
                                   ? 'Metode: Kasir Kampus'
                                   : 'Metode: Transfer Bank',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 12,
-                                color: AppTheme.textDark,
+                                color: AppTheme.titleText(context),
                                 fontWeight: FontWeight.w600,
                               ),
                             ),
@@ -487,10 +508,10 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                             ),
                           ),
                           const SizedBox(width: 2),
-                          const Icon(
+                          Icon(
                             Icons.chevron_right_rounded,
                             size: 18,
-                            color: AppTheme.textMuted,
+                            color: AppTheme.subtleText(context),
                           ),
                         ],
                       ),
@@ -542,9 +563,9 @@ class _MyBookingsScreenState extends State<MyBookingsScreen> {
                                 item.status == 'menunggu_konfirmasi'
                                     ? 'Bukti bayar terkirim, menunggu verifikasi admin'
                                     : 'Bukti bayar sudah diunggah',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
-                                  color: AppTheme.textMuted,
+                                  color: AppTheme.subtleText(context),
                                 ),
                               ),
                             ),

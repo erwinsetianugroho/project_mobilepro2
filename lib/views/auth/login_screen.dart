@@ -173,10 +173,7 @@ class _LoginScreenState extends State<LoginScreen>
       color: Colors.white.withValues(alpha: 0.85),
       width: 1.5,
     );
-    const errorBorderSide = BorderSide(
-      color: Color(0xFFFCA5A5),
-      width: 1.2,
-    );
+    const errorBorderSide = BorderSide(color: Color(0xFFFCA5A5), width: 1.2);
     const focusedErrorBorderSide = BorderSide(
       color: Color(0xFFF87171),
       width: 1.5,
@@ -194,18 +191,11 @@ class _LoginScreenState extends State<LoginScreen>
         fontSize: 11.5,
         fontWeight: FontWeight.w500,
       ),
-      prefixIcon: Icon(
-        prefixIcon,
-        color: Colors.white,
-        size: 20,
-      ),
+      prefixIcon: Icon(prefixIcon, color: Colors.white, size: 20),
       suffixIcon: suffixIcon,
       filled: true,
       fillColor: Colors.white.withValues(alpha: 0.34),
-      contentPadding: const EdgeInsets.symmetric(
-        horizontal: 16,
-        vertical: 14,
-      ),
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(18),
         borderSide: baseBorderSide,
@@ -586,7 +576,8 @@ class _LoginScreenState extends State<LoginScreen>
                                                 // Email
                                                 TextFormField(
                                                   controller: _emailController,
-                                                  cursorColor: AppTheme.darkBlue,
+                                                  cursorColor:
+                                                      AppTheme.darkBlue,
                                                   style: const TextStyle(
                                                     color: AppTheme.darkBlue,
                                                     fontSize: 14,
@@ -613,7 +604,8 @@ class _LoginScreenState extends State<LoginScreen>
                                                   controller:
                                                       _passwordController,
                                                   obscureText: _obscurePassword,
-                                                  cursorColor: AppTheme.darkBlue,
+                                                  cursorColor:
+                                                      AppTheme.darkBlue,
                                                   style: const TextStyle(
                                                     color: AppTheme.darkBlue,
                                                     fontSize: 14,
@@ -623,28 +615,26 @@ class _LoginScreenState extends State<LoginScreen>
                                                       val == null || val.isEmpty
                                                       ? 'Password wajib diisi'
                                                       : null,
-                                                  decoration:
-                                                      _buildGlassInputDecoration(
-                                                        hintText: 'Password',
-                                                        prefixIcon:
-                                                            Icons.lock_outline,
-                                                        suffixIcon: IconButton(
-                                                          icon: Icon(
-                                                            _obscurePassword
-                                                                ? Icons
-                                                                      .visibility_off_outlined
-                                                                : Icons
-                                                                      .visibility_outlined,
-                                                            color: Colors.white,
-                                                            size: 19,
-                                                          ),
-                                                          onPressed: () => setState(
-                                                            () =>
-                                                                _obscurePassword =
-                                                                    !_obscurePassword,
-                                                          ),
-                                                        ),
+                                                  decoration: _buildGlassInputDecoration(
+                                                    hintText: 'Password',
+                                                    prefixIcon:
+                                                        Icons.lock_outline,
+                                                    suffixIcon: IconButton(
+                                                      icon: Icon(
+                                                        _obscurePassword
+                                                            ? Icons
+                                                                  .visibility_off_outlined
+                                                            : Icons
+                                                                  .visibility_outlined,
+                                                        color: Colors.white,
+                                                        size: 19,
                                                       ),
+                                                      onPressed: () => setState(
+                                                        () => _obscurePassword =
+                                                            !_obscurePassword,
+                                                      ),
+                                                    ),
+                                                  ),
                                                 ),
                                                 const SizedBox(height: 24),
 

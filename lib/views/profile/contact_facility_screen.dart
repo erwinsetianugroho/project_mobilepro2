@@ -53,7 +53,7 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F7FC),
+        backgroundColor: AppTheme.pageBg(context),
         body: Stack(
           children: [
             SingleChildScrollView(
@@ -66,13 +66,17 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
                     offset: const Offset(0, -28),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF4F7FC),
+                        color: AppTheme.pageBg(context),
                         borderRadius: const BorderRadius.vertical(
                           top: Radius.circular(28),
                         ),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF0F172A).withOpacity(0.10),
+                            color:
+                                (Theme.of(context).brightness == Brightness.dark
+                                        ? Colors.black
+                                        : const Color(0xFF0F172A))
+                                    .withOpacity(0.10),
                             blurRadius: 24,
                             offset: const Offset(0, -8),
                           ),
@@ -315,17 +319,21 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
   }
 
   Widget _buildIntroCard() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFEAF2FF), Color(0xFFF7FAFF)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: isDark
+            ? null
+            : const LinearGradient(
+                colors: [Color(0xFFEAF2FF), Color(0xFFF7FAFF)],
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+              ),
+        color: isDark ? AppTheme.cardSurface(context) : null,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFD7E6FF)),
+        border: Border.all(color: AppTheme.border(context)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -344,7 +352,7 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -353,7 +361,7 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w800,
-                    color: AppTheme.textDark,
+                    color: AppTheme.titleText(context),
                   ),
                 ),
                 SizedBox(height: 4),
@@ -361,7 +369,7 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
                   'Sampaikan pertanyaan seputar booking, fasilitas, atau kendala di lapangan. Tim pengelola akan membantu pada jam layanan.',
                   style: TextStyle(
                     fontSize: 11.5,
-                    color: AppTheme.textMuted,
+                    color: AppTheme.subtleText(context),
                     height: 1.5,
                   ),
                 ),
@@ -389,10 +397,10 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
         const SizedBox(width: 6),
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w800,
-            color: AppTheme.textDark,
+            color: AppTheme.titleText(context),
           ),
         ),
       ],
@@ -409,7 +417,7 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
     required VoidCallback onCopy,
   }) {
     return Material(
-      color: Colors.white,
+      color: AppTheme.cardSurface(context),
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
         onTap: onTap,
@@ -418,7 +426,7 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
           padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE8EEF6)),
+            border: Border.all(color: AppTheme.border(context)),
           ),
           child: Row(
             children: [
@@ -438,11 +446,11 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
                   children: [
                     Text(
                       label.toUpperCase(),
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 9.5,
                         fontWeight: FontWeight.w800,
                         letterSpacing: 0.5,
-                        color: AppTheme.textMuted,
+                        color: AppTheme.subtleText(context),
                       ),
                     ),
                     const SizedBox(height: 3),
@@ -450,10 +458,10 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
                       value,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.textDark,
+                        color: AppTheme.titleText(context),
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -461,9 +469,9 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
                       hint,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 10.5,
-                        color: AppTheme.textMuted,
+                        color: AppTheme.subtleText(context),
                       ),
                     ),
                   ],
@@ -503,16 +511,18 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
   }
 
   Widget _buildLocationCard(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE8EEF6)),
+        border: Border.all(color: AppTheme.border(context)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withOpacity(0.05),
+            color: (isDark ? Colors.black : const Color(0xFF0F172A))
+                .withOpacity(isDark ? 0.22 : 0.05),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -537,7 +547,7 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -546,7 +556,7 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
                       style: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.textDark,
+                        color: AppTheme.titleText(context),
                       ),
                     ),
                     SizedBox(height: 2),
@@ -554,7 +564,7 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
                       'Gedung pengelola fasilitas olahraga',
                       style: TextStyle(
                         fontSize: 10.5,
-                        color: AppTheme.textMuted,
+                        color: AppTheme.subtleText(context),
                       ),
                     ),
                   ],
@@ -563,11 +573,11 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
             ],
           ),
           const SizedBox(height: 12),
-          const Text(
+          Text(
             _address,
             style: TextStyle(
               fontSize: 12.5,
-              color: AppTheme.textMuted,
+              color: AppTheme.subtleText(context),
               height: 1.5,
             ),
           ),
@@ -587,8 +597,14 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
               ),
               style: OutlinedButton.styleFrom(
                 foregroundColor: const Color(0xFF0D6EFD),
-                backgroundColor: const Color(0xFFF5F9FF),
-                side: const BorderSide(color: Color(0xFFD7E6FF)),
+                backgroundColor: isDark
+                    ? AppTheme.cardSurfaceAlt(context)
+                    : const Color(0xFFF5F9FF),
+                side: BorderSide(
+                  color: isDark
+                      ? AppTheme.border(context)
+                      : const Color(0xFFD7E6FF),
+                ),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
@@ -601,16 +617,18 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
   }
 
   Widget _buildHoursCard() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE8EEF6)),
+        border: Border.all(color: AppTheme.border(context)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withOpacity(0.05),
+            color: (isDark ? Colors.black : const Color(0xFF0F172A))
+                .withOpacity(isDark ? 0.22 : 0.05),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -635,28 +653,28 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Jam Layanan',
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w800,
-                    color: AppTheme.textDark,
+                    color: AppTheme.titleText(context),
                   ),
                 ),
               ),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF1F5F9),
+                  color: AppTheme.cardSurfaceAlt(context),
                   borderRadius: BorderRadius.circular(8),
                 ),
-                child: const Text(
+                child: Text(
                   'WIB',
                   style: TextStyle(
                     fontSize: 9.5,
                     fontWeight: FontWeight.w800,
-                    color: AppTheme.textMuted,
+                    color: AppTheme.subtleText(context),
                   ),
                 ),
               ),
@@ -664,9 +682,9 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
           ),
           const SizedBox(height: 14),
           _buildHoursRow('Senin – Jumat', '07.30 – 21.00', isOpen: true),
-          const Divider(height: 20, color: Color(0xFFF1F5F9)),
-          _buildHoursRow('Sabtu', '07.30 – 14.00', isOpen: true),
-          const Divider(height: 20, color: Color(0xFFF1F5F9)),
+          Divider(height: 20, color: AppTheme.mutedBorder(context)),
+          _buildHoursRow('Sabtu', '07.30 - 14.00', isOpen: true),
+          Divider(height: 20, color: AppTheme.mutedBorder(context)),
           _buildHoursRow('Minggu & Libur Nasional', 'Tutup', isOpen: false),
           const SizedBox(height: 8),
         ],
@@ -687,10 +705,10 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
         Expanded(
           child: Text(
             day,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12.5,
               fontWeight: FontWeight.w600,
-              color: AppTheme.textDark,
+              color: AppTheme.titleText(context),
             ),
           ),
         ),
@@ -707,16 +725,18 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
   }
 
   Widget _buildGuideCard() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE8EEF6)),
+        border: Border.all(color: AppTheme.border(context)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withOpacity(0.05),
+            color: (isDark ? Colors.black : const Color(0xFF0F172A))
+                .withOpacity(isDark ? 0.22 : 0.05),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -775,18 +795,18 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
             children: [
               Text(
                 title,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textDark,
+                  color: AppTheme.titleText(context),
                 ),
               ),
               const SizedBox(height: 2),
               Text(
                 description,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
-                  color: AppTheme.textMuted,
+                  color: AppTheme.subtleText(context),
                   height: 1.5,
                 ),
               ),
@@ -903,25 +923,30 @@ class _ContactFacilityScreenState extends State<ContactFacilityScreen> {
   }
 
   Widget _buildNoteCard() {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
+        color: isDark ? const Color(0xFF3A2F12) : const Color(0xFFFFFBEB),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFFDE68A)),
+        border: Border.all(
+          color: isDark ? const Color(0xFF6B5316) : const Color(0xFFFDE68A),
+        ),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_rounded, size: 18, color: Color(0xFFD97706)),
-          SizedBox(width: 10),
+          const Icon(Icons.info_rounded, size: 18, color: Color(0xFFD97706)),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
               'Jam layanan dapat berubah pada hari libur nasional. Untuk urusan akademik, hubungi layanan mahasiswa kampus.',
               style: TextStyle(
                 fontSize: 11.5,
-                color: Color(0xFF92400E),
+                color: isDark
+                    ? const Color(0xFFFDE68A)
+                    : const Color(0xFF92400E),
                 height: 1.5,
                 fontWeight: FontWeight.w600,
               ),

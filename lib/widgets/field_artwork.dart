@@ -6,19 +6,16 @@ class FieldArtwork extends StatelessWidget {
   final double? height;
   final double? width;
 
-  const FieldArtwork({
-    super.key,
-    required this.field,
-    this.height,
-    this.width,
-  });
+  const FieldArtwork({super.key, required this.field, this.height, this.width});
 
   String get _sport {
     final type = field.type.toLowerCase();
     final name = field.name.toLowerCase();
     final value = '$type $name';
 
-    if (value.contains('futsal') || value.contains('soccer') || value.contains('sepak')) {
+    if (value.contains('futsal') ||
+        value.contains('soccer') ||
+        value.contains('sepak')) {
       return 'futsal';
     }
     if (value.contains('badminton') || value.contains('bulu tangkis')) {
@@ -199,9 +196,7 @@ class _Blob extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        gradient: RadialGradient(
-          colors: [color, color.withOpacity(0)],
-        ),
+        gradient: RadialGradient(colors: [color, color.withOpacity(0)]),
       ),
     );
   }
@@ -312,11 +307,21 @@ class _CourtPainter extends CustomPainter {
         final boxWidth = rect.width * 0.16;
         final boxHeight = rect.height * 0.4;
         canvas.drawRect(
-          Rect.fromLTWH(rect.left, rect.center.dy - boxHeight / 2, boxWidth, boxHeight),
+          Rect.fromLTWH(
+            rect.left,
+            rect.center.dy - boxHeight / 2,
+            boxWidth,
+            boxHeight,
+          ),
           paint,
         );
         canvas.drawRect(
-          Rect.fromLTWH(rect.right - boxWidth, rect.center.dy - boxHeight / 2, boxWidth, boxHeight),
+          Rect.fromLTWH(
+            rect.right - boxWidth,
+            rect.center.dy - boxHeight / 2,
+            boxWidth,
+            boxHeight,
+          ),
           paint,
         );
         break;
@@ -324,5 +329,6 @@ class _CourtPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _CourtPainter oldDelegate) => oldDelegate.sport != sport;
+  bool shouldRepaint(covariant _CourtPainter oldDelegate) =>
+      oldDelegate.sport != sport;
 }

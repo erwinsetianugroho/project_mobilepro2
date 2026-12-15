@@ -48,7 +48,9 @@ class _EventsScreenState extends State<EventsScreen> {
 
   List<EventModel> get _filteredEvents {
     if (_selectedCategory == 'all') return _events;
-    return _events.where((event) => event.category == _selectedCategory).toList();
+    return _events
+        .where((event) => event.category == _selectedCategory)
+        .toList();
   }
 
   List<EventModel> get _upcomingEvents {
@@ -70,14 +72,16 @@ class _EventsScreenState extends State<EventsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFEEF3FA),
+      backgroundColor: AppTheme.pageBg(context),
       body: SafeArea(
         bottom: false,
         child: RefreshIndicator(
           onRefresh: _loadEvents,
           color: AppTheme.primaryBlue,
           child: CustomScrollView(
-            physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
             slivers: [
               SliverToBoxAdapter(child: _buildHeader()),
               SliverToBoxAdapter(
@@ -86,9 +90,7 @@ class _EventsScreenState extends State<EventsScreen> {
                   child: _buildCategoryFilters(),
                 ),
               ),
-              SliverList(
-                delegate: SliverChildListDelegate(_buildContent()),
-              ),
+              SliverList(delegate: SliverChildListDelegate(_buildContent())),
               const SliverToBoxAdapter(child: SizedBox(height: 100)),
             ],
           ),
@@ -175,7 +177,9 @@ class _EventsScreenState extends State<EventsScreen> {
                           decoration: BoxDecoration(
                             color: Colors.white.withOpacity(0.20),
                             shape: BoxShape.circle,
-                            border: Border.all(color: Colors.white.withOpacity(0.28)),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.28),
+                            ),
                           ),
                           child: const Icon(
                             Icons.emoji_events_rounded,
@@ -216,7 +220,10 @@ class _EventsScreenState extends State<EventsScreen> {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: Colors.white.withOpacity(opacity),
-        border: Border.all(color: Colors.white.withOpacity(opacity / 2), width: 1.5),
+        border: Border.all(
+          color: Colors.white.withOpacity(opacity / 2),
+          width: 1.5,
+        ),
       ),
     );
   }
@@ -250,8 +257,16 @@ class _EventsScreenState extends State<EventsScreen> {
   Widget _buildCategoryFilters() {
     const categories = [
       {'key': 'all', 'label': 'Semua', 'icon': Icons.apps_rounded},
-      {'key': 'turnamen', 'label': 'Turnamen', 'icon': Icons.emoji_events_rounded},
-      {'key': 'kegiatan', 'label': 'Kegiatan', 'icon': Icons.celebration_rounded},
+      {
+        'key': 'turnamen',
+        'label': 'Turnamen',
+        'icon': Icons.emoji_events_rounded,
+      },
+      {
+        'key': 'kegiatan',
+        'label': 'Kegiatan',
+        'icon': Icons.celebration_rounded,
+      },
     ];
 
     return SingleChildScrollView(
@@ -263,10 +278,14 @@ class _EventsScreenState extends State<EventsScreen> {
           return Padding(
             padding: const EdgeInsets.only(right: 8),
             child: GestureDetector(
-              onTap: () => setState(() => _selectedCategory = cat['key'] as String),
+              onTap: () =>
+                  setState(() => _selectedCategory = cat['key'] as String),
               child: AnimatedContainer(
                 duration: const Duration(milliseconds: 200),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
                 decoration: BoxDecoration(
                   color: isSelected ? const Color(0xFF0D6EFD) : Colors.white,
                   borderRadius: BorderRadius.circular(16),
@@ -358,10 +377,10 @@ class _EventsScreenState extends State<EventsScreen> {
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w800,
-              color: AppTheme.textDark,
+              color: AppTheme.titleText(context),
             ),
           ),
           Container(
@@ -392,9 +411,9 @@ class _EventsScreenState extends State<EventsScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE9EEF5), width: 1),
+        border: Border.all(color: AppTheme.border(context), width: 1),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF0F172A).withOpacity(0.06),
@@ -410,7 +429,9 @@ class _EventsScreenState extends State<EventsScreen> {
           onTap: () async {
             await Navigator.push(
               context,
-              MaterialPageRoute(builder: (_) => EventDetailScreen(event: event)),
+              MaterialPageRoute(
+                builder: (_) => EventDetailScreen(event: event),
+              ),
             );
             if (mounted) {
               await _loadEvents(showLoading: false);
@@ -465,16 +486,25 @@ class _EventsScreenState extends State<EventsScreen> {
                       left: 12,
                       bottom: 10,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.black.withOpacity(0.45),
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(color: Colors.white.withOpacity(0.25)),
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.25),
+                          ),
                         ),
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.check_circle_rounded, size: 11, color: Colors.white),
+                            Icon(
+                              Icons.check_circle_rounded,
+                              size: 11,
+                              color: Colors.white,
+                            ),
                             SizedBox(width: 3),
                             Text(
                               'Selesai',
@@ -509,10 +539,10 @@ class _EventsScreenState extends State<EventsScreen> {
                       event.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.w800,
-                        color: AppTheme.textDark,
+                        color: AppTheme.titleText(context),
                         height: 1.2,
                       ),
                     ),
@@ -564,15 +594,15 @@ class _EventsScreenState extends State<EventsScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2.5),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: AppTheme.cardSurfaceAlt(context),
         borderRadius: BorderRadius.circular(9),
       ),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 9,
           fontWeight: FontWeight.w700,
-          color: AppTheme.textMuted,
+          color: AppTheme.subtleText(context),
         ),
       ),
     );
@@ -588,10 +618,10 @@ class _EventsScreenState extends State<EventsScreen> {
             text,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
-              color: AppTheme.textMuted,
+              color: AppTheme.subtleText(context),
             ),
           ),
         ),
@@ -607,7 +637,7 @@ class _EventsScreenState extends State<EventsScreen> {
           Container(
             padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppTheme.cardSurface(context),
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
@@ -624,12 +654,12 @@ class _EventsScreenState extends State<EventsScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          const Text(
+          Text(
             'Belum Ada Event',
             style: TextStyle(
               fontSize: 17,
               fontWeight: FontWeight.w800,
-              color: AppTheme.textDark,
+              color: AppTheme.titleText(context),
             ),
           ),
           const SizedBox(height: 6),
@@ -638,9 +668,9 @@ class _EventsScreenState extends State<EventsScreen> {
                 ? 'Turnamen dan kegiatan kampus akan tampil di sini.'
                 : 'Belum ada ${_selectedCategory == 'turnamen' ? 'turnamen' : 'kegiatan'} yang dipublikasikan.',
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12.5,
-              color: AppTheme.textMuted,
+              color: AppTheme.subtleText(context),
               height: 1.4,
             ),
           ),

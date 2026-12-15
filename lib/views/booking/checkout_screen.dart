@@ -230,7 +230,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           child: Container(
             padding: const EdgeInsets.fromLTRB(22, 26, 22, 18),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppTheme.cardSurface(context),
               borderRadius: BorderRadius.circular(28),
               boxShadow: [
                 BoxShadow(
@@ -294,9 +294,9 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       ? 'Pembayaranmu sedang menunggu verifikasi admin. Cek status pesanan secara berkala, ya.'
                       : 'Pesanan sudah tersimpan. Silakan bayar di kasir kampus sebelum waktu jadwal main.',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12.5,
-                    color: Color(0xFF64748B),
+                    color: AppTheme.subtleText(context),
                     height: 1.5,
                   ),
                 ),
@@ -361,11 +361,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text(
+                          Text(
                             'Total Bayar',
                             style: TextStyle(
                               fontSize: 12,
-                              color: Color(0xFF64748B),
+                              color: AppTheme.subtleText(context),
                             ),
                           ),
                           Text(
@@ -451,12 +451,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       (route) => false,
                     );
                   },
-                  child: const Text(
+                  child: Text(
                     'Kembali ke Beranda',
                     style: TextStyle(
                       fontSize: 12.5,
                       fontWeight: FontWeight.w600,
-                      color: Color(0xFF64748B),
+                      color: AppTheme.subtleText(context),
                     ),
                   ),
                 ),
@@ -474,7 +474,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+          style: TextStyle(fontSize: 12, color: AppTheme.subtleText(context)),
         ),
         const SizedBox(width: 12),
         Flexible(
@@ -483,10 +483,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             textAlign: TextAlign.right,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: Color(0xFF1E293B),
+              color: AppTheme.titleText(context),
             ),
           ),
         ),
@@ -501,9 +501,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFFF4F7FC),
       appBar: AppBar(
-        title: const Text('Checkout & Pembayaran'),
-        backgroundColor: Colors.white,
-        foregroundColor: AppTheme.textDark,
+        title: Text(
+          'Checkout & Pembayaran',
+          style: TextStyle(
+            color: AppTheme.titleText(context),
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        backgroundColor: AppTheme.cardSurface(context),
+        foregroundColor: AppTheme.titleText(context),
         elevation: 0,
         centerTitle: true,
       ),
@@ -572,12 +578,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Ringkasan Pesanan',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
-                  color: AppTheme.textDark,
+                  color: AppTheme.titleText(context),
                 ),
               ),
               Container(
@@ -634,8 +640,8 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         const SizedBox(width: 4),
                         Text(
                           '${widget.field.rating} • ${widget.field.isIndoor ? "Indoor" : "Outdoor"}',
-                          style: const TextStyle(
-                            color: AppTheme.textMuted,
+                          style: TextStyle(
+                            color: AppTheme.subtleText(context),
                             fontSize: 12,
                           ),
                         ),
@@ -663,12 +669,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Total Bayar',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.textDark,
+                  color: AppTheme.titleText(context),
                 ),
               ),
               Text(
@@ -692,14 +698,14 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(color: AppTheme.textMuted, fontSize: 13),
+          style: TextStyle(color: AppTheme.subtleText(context), fontSize: 13),
         ),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontWeight: FontWeight.w700,
             fontSize: 13,
-            color: AppTheme.textDark,
+            color: AppTheme.titleText(context),
           ),
         ),
       ],
@@ -765,12 +771,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Unggah Bukti Bayar',
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w800,
-            color: AppTheme.textDark,
+            color: AppTheme.titleText(context),
           ),
         ),
         const SizedBox(height: 10),
@@ -780,7 +786,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 16),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppTheme.cardSurface(context),
               borderRadius: BorderRadius.circular(20),
               border: Border.all(
                 color: const Color(0xFF00D2FF).withOpacity(0.5),
@@ -847,11 +853,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                         ),
                       ),
                       const SizedBox(height: 4),
-                      const Text(
+                      Text(
                         'Pilih screenshot / foto struk transfer',
                         style: TextStyle(
                           fontSize: 11,
-                          color: AppTheme.textMuted,
+                          color: AppTheme.subtleText(context),
                         ),
                       ),
                     ],
