@@ -1009,7 +1009,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       width: 44,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFCBD5E1),
+                        color: AppTheme.mutedBorder(context),
                         borderRadius: BorderRadius.circular(3),
                       ),
                     ),
@@ -1065,9 +1065,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         customBorder: const CircleBorder(),
                         child: Container(
                           padding: const EdgeInsets.all(6),
-                          decoration: const BoxDecoration(
-                            color: Color(0xFFF1F5F9),
+                          decoration: BoxDecoration(
+                            color: AppTheme.cardSurfaceAlt(context),
                             shape: BoxShape.circle,
+                            border: Border.all(
+                              color: AppTheme.mutedBorder(context),
+                            ),
                           ),
                           child: Icon(
                             Icons.close_rounded,
@@ -1132,9 +1135,15 @@ class _HomeScreenState extends State<HomeScreen> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF0F7FF),
+                      color: AppTheme.isDark(context)
+                          ? AppTheme.cardSurfaceAlt(context)
+                          : const Color(0xFFF0F7FF),
                       borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: const Color(0xFFD6E8FF)),
+                      border: Border.all(
+                        color: AppTheme.isDark(context)
+                            ? AppTheme.border(context)
+                            : const Color(0xFFD6E8FF),
+                      ),
                     ),
                     child: Row(
                       children: [
@@ -1152,10 +1161,12 @@ class _HomeScreenState extends State<HomeScreen> {
                               const SizedBox(height: 4),
                               Text(
                                 _currencyFormat.format(activePrice),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 22,
                                   fontWeight: FontWeight.w900,
-                                  color: Color(0xFF0D6EFD),
+                                  color: AppTheme.isDark(context)
+                                      ? const Color(0xFF8FC2FF)
+                                      : const Color(0xFF0D6EFD),
                                 ),
                               ),
                               if (isMahasiswa && originalPrice > activePrice)
@@ -1191,9 +1202,11 @@ class _HomeScreenState extends State<HomeScreen> {
                             ],
                           ),
                         ),
-                        const Icon(
+                        Icon(
                           Icons.payments_outlined,
-                          color: Color(0xFF0D6EFD),
+                          color: AppTheme.isDark(context)
+                              ? const Color(0xFF8FC2FF)
+                              : const Color(0xFF0D6EFD),
                           size: 30,
                         ),
                       ],
@@ -1270,15 +1283,15 @@ class _HomeScreenState extends State<HomeScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 18, color: AppTheme.textMuted),
+        Icon(icon, size: 18, color: AppTheme.iconMuted(context)),
         const SizedBox(width: 10),
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13,
               height: 1.5,
-              color: Color(0xFF475569),
+              color: AppTheme.bodyText(context),
             ),
           ),
         ),

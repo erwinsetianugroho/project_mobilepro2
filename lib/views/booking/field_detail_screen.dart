@@ -79,6 +79,21 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
 
   String _dateKey(DateTime date) => DateFormat('yyyy-MM-dd').format(date);
 
+  bool _isToday(DateTime date) {
+    final now = DateTime.now();
+    return date.year == now.year &&
+        date.month == now.month &&
+        date.day == now.day;
+  }
+
+  bool _isSlotPast(String slot) {
+    if (!_isToday(_selectedDate)) return false;
+    final now = DateTime.now();
+    final nowMinutes = now.hour * 60 + now.minute;
+    final start = _parseRange(slot)[0];
+    return start <= nowMinutes;
+  }
+
   bool _isSlotBooked(String slot) => _isSlotBookedIn(slot, _bookedSlots);
 
   bool _isSlotBookedIn(String slot, List<String> bookedSlots) {
@@ -90,13 +105,22 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
     return false;
   }
 
+  bool _isSlotUnavailable(String slot) =>
+      _isSlotBooked(slot) || _isSlotPast(slot);
+
   bool _isDateFullyBooked(DateTime date) {
-    final booked = _bookedSlotsByDate[_dateKey(date)];
-    if (booked == null || booked.isEmpty) return false;
+    final booked = _bookedSlotsByDate[_dateKey(date)] ?? const <String>[];
+    final now = DateTime.now();
+    final isToday =
+        date.year == now.year && date.month == now.month && date.day == now.day;
+    final nowMinutes = now.hour * 60 + now.minute;
 
     // Cek seluruh jam operasional 09.00-22.00, termasuk celah 12.00-13.00
     // yang bisa dipesan lewat pengaturan jam sendiri.
     for (var hour = 9; hour < 22; hour++) {
+      final slotStart = hour * 60;
+      final isPast = isToday && slotStart <= nowMinutes;
+      if (isPast) continue;
       if (!_isRangeBookedIn(hour, hour + 1, booked)) return false;
     }
     return true;
@@ -160,10 +184,22 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
           _bookedSlots = bookedByDate[_dateKey(_selectedDate)] ?? [];
           _isLoadingSlots = false;
           // Deselect slot if it's already booked on the new date
-          if (_selectedSlot != null && _isSlotBooked(_selectedSlot!)) {
+          if (_selectedSlot != null && _isSlotUnavailable(_selectedSlot!)) {
             _selectedSlot = null;
             _selectedStartTime = null;
             _selectedEndTime = null;
+          }
+          if (_selectedSlot == null && _hasSelection) {
+            final startHour = _timeToMinutes(_selectedStartTime!) ~/ 60;
+            final endHour = (_timeToMinutes(_selectedEndTime!) / 60).ceil();
+            final now = DateTime.now();
+            final isToday = _isToday(_selectedDate);
+            final minStartHour = isToday ? (now.hour + 1).clamp(9, 22) : 9;
+            final past = isToday && startHour < minStartHour;
+            if (past || _isRangeBooked(startHour, endHour)) {
+              _selectedStartTime = null;
+              _selectedEndTime = null;
+            }
           }
         });
       }
@@ -177,7 +213,7 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
     final isMahasiswa = widget.profile.isMahasiswa;
 
     return Scaffold(
-      backgroundColor: AppTheme.cardSurface(context),
+      backgroundColor: AppTheme.pageBg(context),
       body: Column(
         children: [
           // Scrollable upper content
@@ -234,10 +270,10 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                               ),
                               child: Text(
                                 widget.field.isIndoor ? 'Indoor' : 'Outdoor',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
-                                  color: Color(0xFF475569),
+                                  color: AppTheme.bodyText(context),
                                 ),
                               ),
                             ),
@@ -318,10 +354,14 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                               vertical: 12,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
+                              color: AppTheme.isDark(context)
+                                  ? const Color(0xFF123A67)
+                                  : const Color(0xFFEFF6FF),
                               borderRadius: BorderRadius.circular(16),
                               border: Border.all(
-                                color: const Color(0xFFBFDBFE),
+                                color: AppTheme.isDark(context)
+                                    ? const Color(0xFF2E5F96)
+                                    : const Color(0xFFBFDBFE),
                               ),
                             ),
                             child: Row(
@@ -339,11 +379,13 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                                   ),
                                 ),
                                 const SizedBox(width: 10),
-                                const Expanded(
+                                Expanded(
                                   child: Text(
                                     'Diskon mahasiswa 70% aktif!',
                                     style: TextStyle(
-                                      color: Color(0xFF1D4ED8),
+                                      color: AppTheme.isDark(context)
+                                          ? const Color(0xFFD8EBFF)
+                                          : const Color(0xFF1D4ED8),
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
                                     ),
@@ -372,9 +414,9 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(
-        color: Theme.of(context).scaffoldBackgroundColor,
+        color: AppTheme.cardSurfaceAlt(context),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: AppTheme.border(context)),
       ),
       child: Row(
         children: [
@@ -390,7 +432,7 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
             width: 1,
             height: 34,
             margin: const EdgeInsets.symmetric(horizontal: 12),
-            color: const Color(0xFFE2E8F0),
+            color: AppTheme.border(context),
           ),
           Expanded(
             child: _buildRateItem(
@@ -423,7 +465,10 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                 label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(fontSize: 10, color: AppTheme.textMuted),
+                style: TextStyle(
+                  fontSize: 10,
+                  color: AppTheme.subtleText(context),
+                ),
               ),
             ),
           ],
@@ -545,8 +590,10 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
               icon: const Icon(Icons.calendar_month_rounded, size: 16),
               label: const Text('Kalender'),
               style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFF0D6EFD),
-                backgroundColor: const Color(0xFFEFF6FF),
+                foregroundColor: AppTheme.primaryBlue,
+                backgroundColor: AppTheme.isDark(context)
+                    ? const Color(0xFF123A67)
+                    : const Color(0xFFEFF6FF),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 8,
@@ -564,7 +611,7 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
         ),
         Text(
           DateFormat('EEEE, d MMMM yyyy', 'id_ID').format(_selectedDate),
-          style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+          style: TextStyle(fontSize: 12, color: AppTheme.subtleText(context)),
         ),
         const SizedBox(height: 10),
         _buildHorizontalDatePicker(),
@@ -576,11 +623,14 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
               size: 13,
               color: AppTheme.subtleText(context),
             ),
-            SizedBox(width: 5),
+            const SizedBox(width: 5),
             Expanded(
               child: Text(
-                'Tanggal penuh dan jam yang sudah dibooking otomatis dicoret.',
-                style: TextStyle(fontSize: 10.5, color: AppTheme.textMuted),
+                'Tanggal penuh, jam yang sudah dibooking, dan jam yang sudah lewat otomatis tidak bisa dipilih.',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  color: AppTheme.subtleText(context),
+                ),
               ),
             ),
           ],
@@ -672,14 +722,14 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                     ? AppTheme.cardSurfaceAlt(context)
                     : isSelected
                     ? const Color(0xFF0D6EFD)
-                    : Theme.of(context).scaffoldBackgroundColor,
+                    : AppTheme.cardSurface(context),
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
                   color: isFull
-                      ? const Color(0xFFE2E8F0)
+                      ? AppTheme.border(context)
                       : isSelected
                       ? const Color(0xFF0D6EFD)
-                      : const Color(0xFFE2E8F0),
+                      : AppTheme.mutedBorder(context),
                   width: 1.5,
                 ),
                 boxShadow: isSelected
@@ -702,10 +752,10 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                       fontWeight: FontWeight.w600,
                       decoration: isFull ? TextDecoration.lineThrough : null,
                       color: isFull
-                          ? const Color(0xFF94A3B8)
+                          ? AppTheme.subtleText(context)
                           : isSelected
                           ? Colors.white70
-                          : AppTheme.textMuted,
+                          : AppTheme.subtleText(context),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -716,20 +766,20 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                       fontWeight: FontWeight.w900,
                       decoration: isFull ? TextDecoration.lineThrough : null,
                       color: isFull
-                          ? const Color(0xFF94A3B8)
+                          ? AppTheme.subtleText(context)
                           : isSelected
                           ? Colors.white
-                          : AppTheme.textDark,
+                          : AppTheme.titleText(context),
                     ),
                   ),
                   if (isFull) ...[
                     const SizedBox(height: 2),
-                    const Text(
+                    Text(
                       'Penuh',
                       style: TextStyle(
                         fontSize: 9,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF94A3B8),
+                        color: AppTheme.subtleText(context),
                       ),
                     ),
                   ],
@@ -752,9 +802,11 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
             runSpacing: 10,
             children: _availableSlots.map((slot) {
               final isBooked = _isSlotBooked(slot);
+              final isPast = _isSlotPast(slot);
               final isSelected = _selectedSlot == slot;
 
-              if (isBooked) {
+              if (isBooked || isPast) {
+                final label = isBooked ? 'Sudah dibooking' : 'Sudah lewat';
                 return Container(
                   width: (MediaQuery.of(context).size.width - 50) / 2,
                   padding: const EdgeInsets.symmetric(
@@ -764,24 +816,24 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                   decoration: BoxDecoration(
                     color: AppTheme.cardSurfaceAlt(context),
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: const Color(0xFFE2E8F0)),
+                    border: Border.all(color: AppTheme.border(context)),
                   ),
                   child: Column(
                     children: [
                       Text(
                         slot,
-                        style: const TextStyle(
-                          color: Color(0xFF94A3B8),
+                        style: TextStyle(
+                          color: AppTheme.subtleText(context),
                           fontSize: 12,
                           fontWeight: FontWeight.w700,
                           decoration: TextDecoration.lineThrough,
                         ),
                       ),
                       const SizedBox(height: 2),
-                      const Text(
-                        'Sudah dibooking',
+                      Text(
+                        label,
                         style: TextStyle(
-                          color: Color(0xFF94A3B8),
+                          color: AppTheme.subtleText(context),
                           fontSize: 10,
                           fontWeight: FontWeight.w600,
                         ),
@@ -798,12 +850,14 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                   width: (MediaQuery.of(context).size.width - 50) / 2,
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   decoration: BoxDecoration(
-                    color: isSelected ? const Color(0xFF0D6EFD) : Colors.white,
+                    color: isSelected
+                        ? const Color(0xFF0D6EFD)
+                        : AppTheme.cardSurface(context),
                     borderRadius: BorderRadius.circular(16),
                     border: Border.all(
                       color: isSelected
                           ? const Color(0xFF0D6EFD)
-                          : const Color(0xFFDCE6F5),
+                          : AppTheme.mutedBorder(context),
                       width: 1.5,
                     ),
                     boxShadow: isSelected
@@ -835,7 +889,9 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                             style: TextStyle(
                               color: isSelected
                                   ? Colors.white
-                                  : const Color(0xFF0D6EFD),
+                                  : (AppTheme.isDark(context)
+                                        ? const Color(0xFF8FC2FF)
+                                        : const Color(0xFF0D6EFD)),
                               fontSize: 13,
                               fontWeight: FontWeight.w700,
                             ),
@@ -855,7 +911,7 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                           fontWeight: FontWeight.w600,
                           color: isSelected
                               ? Colors.white70
-                              : AppTheme.textMuted,
+                              : AppTheme.subtleText(context),
                         ),
                       ),
                     ],
@@ -898,12 +954,16 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
           decoration: BoxDecoration(
-            color: isCustomSelected ? const Color(0xFFEFF6FF) : Colors.white,
+            color: isCustomSelected
+                ? (AppTheme.isDark(context)
+                      ? const Color(0xFF123A67)
+                      : const Color(0xFFEFF6FF))
+                : AppTheme.cardSurface(context),
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: isCustomSelected
                   ? const Color(0xFF0D6EFD)
-                  : const Color(0xFFDCE6F5),
+                  : AppTheme.mutedBorder(context),
               width: 1.5,
             ),
           ),
@@ -914,14 +974,14 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                 decoration: BoxDecoration(
                   color: isCustomSelected
                       ? const Color(0xFF0D6EFD)
-                      : const Color(0xFFEFF6FF),
+                      : (AppTheme.isDark(context)
+                            ? const Color(0xFF123A67)
+                            : const Color(0xFFEFF6FF)),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   Icons.schedule_rounded,
-                  color: isCustomSelected
-                      ? Colors.white
-                      : const Color(0xFF0D6EFD),
+                  color: isCustomSelected ? Colors.white : AppTheme.primaryBlue,
                   size: 16,
                 ),
               ),
@@ -953,9 +1013,9 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                   ],
                 ),
               ),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
-                color: Color(0xFF94A3B8),
+                color: AppTheme.subtleText(context),
                 size: 20,
               ),
             ],
@@ -966,13 +1026,33 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
   }
 
   Future<void> _showCustomTimeSheet() async {
-    var startHour = 9;
-    var endHour = 11;
+    final now = DateTime.now();
+    final isToday = _isToday(_selectedDate);
+    // Slot tidak bisa dipilih jika jam mulai sudah lewat/sedang berjalan.
+    // Contoh: sekarang 16:30, maka slot 16:00-17:00 tidak bisa dipilih.
+    final minStartHour = isToday ? (now.hour + 1) : 9;
+
+    if (isToday && minStartHour > 21) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Jam operasional hari ini sudah lewat. Pilih tanggal lain.',
+          ),
+        ),
+      );
+      return;
+    }
+    final effectiveMinStartHour = minStartHour < 9 ? 9 : minStartHour;
+
+    var startHour = effectiveMinStartHour;
+    var endHour = (startHour + 1).clamp(startHour + 1, 22);
 
     if (_hasSelection) {
       final start = _timeToMinutes(_selectedStartTime!) ~/ 60;
       final end = (_timeToMinutes(_selectedEndTime!) / 60).ceil();
-      startHour = start.clamp(9, 21).toInt();
+      final candidateStart = start.clamp(effectiveMinStartHour, 21).toInt();
+      startHour = candidateStart;
       endHour = end.clamp(startHour + 1, 22).toInt();
     }
 
@@ -1012,7 +1092,7 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                         width: 44,
                         height: 5,
                         decoration: BoxDecoration(
-                          color: const Color(0xFFCBD5E1),
+                          color: AppTheme.mutedBorder(context),
                           borderRadius: BorderRadius.circular(3),
                         ),
                       ),
@@ -1035,8 +1115,8 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                           customBorder: const CircleBorder(),
                           child: Container(
                             padding: const EdgeInsets.all(6),
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFF1F5F9),
+                            decoration: BoxDecoration(
+                              color: AppTheme.cardSurfaceAlt(context),
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
@@ -1049,9 +1129,12 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                       ],
                     ),
                     const SizedBox(height: 4),
-                    const Text(
+                    Text(
                       'Pilih durasi sewa sesuai kebutuhanmu. Tarif malam berlaku mulai 18.00.',
-                      style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.subtleText(context),
+                      ),
                     ),
                     const SizedBox(height: 20),
                     Row(
@@ -1060,7 +1143,10 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                           child: _buildHourDropdown(
                             label: 'Jam Mulai',
                             value: startHour,
-                            items: List<int>.generate(13, (i) => 9 + i),
+                            items: List<int>.generate(
+                              22 - effectiveMinStartHour,
+                              (i) => effectiveMinStartHour + i,
+                            ),
                             onChanged: (value) {
                               if (value == null) return;
                               setSheetState(() {
@@ -1090,13 +1176,21 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
                         color: hasConflict
-                            ? const Color(0xFFFEF2F2)
-                            : const Color(0xFFF0F7FF),
+                            ? (AppTheme.isDark(context)
+                                  ? const Color(0xFF4A1F27)
+                                  : const Color(0xFFFEF2F2))
+                            : (AppTheme.isDark(context)
+                                  ? const Color(0xFF123A67)
+                                  : const Color(0xFFF0F7FF)),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(
                           color: hasConflict
-                              ? const Color(0xFFFECACA)
-                              : const Color(0xFFD6E8FF),
+                              ? (AppTheme.isDark(context)
+                                    ? const Color(0xFF7F3340)
+                                    : const Color(0xFFFECACA))
+                              : (AppTheme.isDark(context)
+                                    ? const Color(0xFF2E5F96)
+                                    : const Color(0xFFD6E8FF)),
                         ),
                       ),
                       child: Column(
@@ -1110,20 +1204,30 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                                     : Icons.timelapse_rounded,
                                 size: 18,
                                 color: hasConflict
-                                    ? const Color(0xFFDC2626)
-                                    : const Color(0xFF0D6EFD),
+                                    ? (AppTheme.isDark(context)
+                                          ? const Color(0xFFFCA5A5)
+                                          : const Color(0xFFDC2626))
+                                    : (AppTheme.isDark(context)
+                                          ? const Color(0xFF8FC2FF)
+                                          : const Color(0xFF0D6EFD)),
                               ),
                               const SizedBox(width: 8),
-                              Text(
-                                hasConflict
-                                    ? 'Jam tersebut sudah dibooking'
-                                    : '$duration jam • ${_formatHour(startHour)} - ${_formatHour(endHour)}',
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: hasConflict
-                                      ? const Color(0xFFDC2626)
-                                      : const Color(0xFF1D4ED8),
+                              Expanded(
+                                child: Text(
+                                  hasConflict
+                                      ? 'Jam tersebut sudah dibooking'
+                                      : '$duration jam • ${_formatHour(startHour)} - ${_formatHour(endHour)}',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                    color: hasConflict
+                                        ? (AppTheme.isDark(context)
+                                              ? const Color(0xFFFCA5A5)
+                                              : const Color(0xFFDC2626))
+                                        : (AppTheme.isDark(context)
+                                              ? const Color(0xFFCBE3FF)
+                                              : const Color(0xFF1D4ED8)),
+                                  ),
                                 ),
                               ),
                             ],
@@ -1141,10 +1245,12 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                               ),
                               Text(
                                 _currencyFormat.format(total),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 16,
                                   fontWeight: FontWeight.w900,
-                                  color: Color(0xFF0D6EFD),
+                                  color: AppTheme.isDark(context)
+                                      ? const Color(0xFF8FC2FF)
+                                      : const Color(0xFF0D6EFD),
                                 ),
                               ),
                             ],
@@ -1168,7 +1274,9 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                               ),
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF0D6EFD),
-                          disabledBackgroundColor: const Color(0xFFCBD5E1),
+                          disabledBackgroundColor: AppTheme.mutedBorder(
+                            context,
+                          ),
                           foregroundColor: Colors.white,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(16),
@@ -1224,14 +1332,14 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
           isExpanded: true,
           decoration: InputDecoration(
             filled: true,
-            fillColor: Theme.of(context).scaffoldBackgroundColor,
+            fillColor: AppTheme.inputFill(context),
             contentPadding: const EdgeInsets.symmetric(
               horizontal: 14,
               vertical: 12,
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
-              borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+              borderSide: BorderSide(color: AppTheme.border(context)),
             ),
             focusedBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(14),
@@ -1284,10 +1392,12 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 14, 20, 24),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
+            color: Colors.black.withOpacity(
+              AppTheme.isDark(context) ? 0.3 : 0.06,
+            ),
             blurRadius: 15,
             offset: const Offset(0, -4),
           ),
@@ -1336,10 +1446,12 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                   ),
                   Text(
                     _currencyFormat.format(canContinue ? totalPrice : dayPrice),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.w900,
-                      color: Color(0xFF0D6EFD),
+                      color: AppTheme.isDark(context)
+                          ? const Color(0xFF8FC2FF)
+                          : const Color(0xFF0D6EFD),
                     ),
                   ),
                 ],
@@ -1371,7 +1483,7 @@ class _FieldDetailScreenState extends State<FieldDetailScreen> {
                   : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: const Color(0xFF0D6EFD),
-                disabledBackgroundColor: const Color(0xFFCBD5E1),
+                disabledBackgroundColor: AppTheme.mutedBorder(context),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(26),
                 ),

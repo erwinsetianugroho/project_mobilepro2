@@ -144,7 +144,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
     ).format(booking.bookingDate);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F7FC),
+      backgroundColor: AppTheme.pageBg(context),
       appBar: AppBar(
         title: Text(
           'Pembayaran',
@@ -186,11 +186,11 @@ class _PaymentScreenState extends State<PaymentScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withOpacity(AppTheme.isDark(context) ? 0.25 : 0.04),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -202,12 +202,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Detail Pesanan',
                 style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
-                  color: AppTheme.textDark,
+                  color: AppTheme.titleText(context),
                 ),
               ),
               Container(
@@ -230,7 +230,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
               ),
             ],
           ),
-          const Divider(height: 28, color: Color(0xFFF1F5F9)),
+          Divider(height: 28, color: AppTheme.border(context)),
           _buildSummaryRow(
             'Lapangan',
             booking.field?.name ?? 'Lapangan Olahraga',
@@ -247,24 +247,26 @@ class _PaymentScreenState extends State<PaymentScreen> {
             'Metode',
             _isCash ? 'Bayar Tunai di Kasir' : 'Transfer Bank',
           ),
-          const Divider(height: 24, color: Color(0xFFF1F5F9)),
+          Divider(height: 24, color: AppTheme.border(context)),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              const Text(
+              Text(
                 'Total Bayar',
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.bold,
-                  color: AppTheme.textDark,
+                  color: AppTheme.titleText(context),
                 ),
               ),
               Text(
                 _currencyFormat.format(booking.totalPrice),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
-                  color: Color(0xFF0D6EFD),
+                  color: AppTheme.isDark(context)
+                      ? const Color(0xFF8FC2FF)
+                      : const Color(0xFF0D6EFD),
                 ),
               ),
             ],
@@ -286,10 +288,10 @@ class _PaymentScreenState extends State<PaymentScreen> {
           child: Text(
             value,
             textAlign: TextAlign.right,
-            style: const TextStyle(
+            style: TextStyle(
               fontWeight: FontWeight.w700,
               fontSize: 13,
-              color: AppTheme.textDark,
+              color: AppTheme.titleText(context),
             ),
           ),
         ),
@@ -301,8 +303,15 @@ class _PaymentScreenState extends State<PaymentScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F2238),
+        color: AppTheme.isDark(context)
+            ? const Color(0xFF0B1B30)
+            : const Color(0xFF0F2238),
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppTheme.isDark(context)
+              ? const Color(0xFF27486E)
+              : Colors.transparent,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -354,31 +363,36 @@ class _PaymentScreenState extends State<PaymentScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: AppTheme.border(context)),
       ),
       child: Column(
-        children: const [
+        children: [
           Icon(
             Icons.point_of_sale_rounded,
-            color: AppTheme.primaryBlue,
+            color: AppTheme.isDark(context)
+                ? const Color(0xFF8FC2FF)
+                : AppTheme.primaryBlue,
             size: 42,
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           Text(
             'Bayar di Kasir Kampus',
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.w800,
-              color: AppTheme.textDark,
+              color: AppTheme.titleText(context),
             ),
           ),
-          SizedBox(height: 6),
+          const SizedBox(height: 6),
           Text(
             'Silakan lakukan pembayaran di kasir UBSI Tegal sebelum jadwal main. Tidak perlu mengunggah bukti bayar.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+            style: TextStyle(
+              fontSize: 12,
+              color: AppTheme.subtleText(context),
+            ),
           ),
         ],
       ),
@@ -392,12 +406,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Unggah Bukti Bayar',
           style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w800,
-            color: AppTheme.textDark,
+            color: AppTheme.titleText(context),
           ),
         ),
         const SizedBox(height: 10),
@@ -435,11 +449,15 @@ class _PaymentScreenState extends State<PaymentScreen> {
                   height: 160,
                   width: double.infinity,
                   alignment: Alignment.center,
-                  color: const Color(0xFFEFF6FF),
-                  child: const Icon(
+                  color: AppTheme.isDark(context)
+                      ? const Color(0xFF123A67)
+                      : const Color(0xFFEFF6FF),
+                  child: Icon(
                     Icons.image_outlined,
                     size: 40,
-                    color: Color(0xFF0D6EFD),
+                    color: AppTheme.isDark(context)
+                        ? const Color(0xFF8FC2FF)
+                        : const Color(0xFF0D6EFD),
                   ),
                 )
               : Image.memory(
@@ -450,10 +468,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
                 ),
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Klik untuk ganti bukti transfer',
           style: TextStyle(
-            color: Color(0xFF0D6EFD),
+            color: AppTheme.isDark(context)
+                ? const Color(0xFF8FC2FF)
+                : const Color(0xFF0D6EFD),
             fontSize: 12,
             fontWeight: FontWeight.bold,
           ),
@@ -475,7 +495,9 @@ class _PaymentScreenState extends State<PaymentScreen> {
             errorBuilder: (_, __, ___) => Container(
               height: 160,
               alignment: Alignment.center,
-              color: const Color(0xFFEFF6FF),
+              color: AppTheme.isDark(context)
+                  ? const Color(0xFF123A67)
+                  : const Color(0xFFEFF6FF),
               child: Text(
                 'Bukti bayar sudah diunggah',
                 style: TextStyle(
@@ -487,10 +509,12 @@ class _PaymentScreenState extends State<PaymentScreen> {
           ),
         ),
         const SizedBox(height: 8),
-        const Text(
+        Text(
           'Klik untuk ganti bukti transfer',
           style: TextStyle(
-            color: Color(0xFF0D6EFD),
+            color: AppTheme.isDark(context)
+                ? const Color(0xFF8FC2FF)
+                : const Color(0xFF0D6EFD),
             fontSize: 12,
             fontWeight: FontWeight.bold,
           ),
@@ -504,30 +528,39 @@ class _PaymentScreenState extends State<PaymentScreen> {
       children: [
         Container(
           padding: const EdgeInsets.all(12),
-          decoration: const BoxDecoration(
-            color: Color(0xFFEFF6FF),
+          decoration: BoxDecoration(
+            color: AppTheme.isDark(context)
+                ? const Color(0xFF123A67)
+                : const Color(0xFFEFF6FF),
             shape: BoxShape.circle,
           ),
-          child: const Icon(
+          child: Icon(
             Icons.camera_alt_rounded,
-            color: Color(0xFF0D6EFD),
+            color: AppTheme.isDark(context)
+                ? const Color(0xFF8FC2FF)
+                : const Color(0xFF0D6EFD),
             size: 30,
           ),
         ),
         const SizedBox(height: 10),
-        const Text(
+        Text(
           'Pilih Bukti Pembayaran',
           style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w700,
-            color: Color(0xFF0D6EFD),
+            color: AppTheme.isDark(context)
+                ? const Color(0xFF8FC2FF)
+                : const Color(0xFF0D6EFD),
           ),
         ),
         const SizedBox(height: 4),
-        const Text(
+        Text(
           'Pilih screenshot / foto struk transfer (maks. 5 MB)',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
+          style: TextStyle(
+            fontSize: 11,
+            color: AppTheme.subtleText(context),
+          ),
         ),
       ],
     );
@@ -543,7 +576,7 @@ class _PaymentScreenState extends State<PaymentScreen> {
         onPressed: canSubmit ? _submitProof : null,
         style: ElevatedButton.styleFrom(
           backgroundColor: AppTheme.primaryBlue,
-          disabledBackgroundColor: const Color(0xFFCBD5E1),
+          disabledBackgroundColor: AppTheme.mutedBorder(context),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(26),
           ),

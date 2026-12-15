@@ -570,7 +570,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
           margin: const EdgeInsets.all(14),
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppTheme.cardSurface(context),
             borderRadius: BorderRadius.circular(24),
           ),
           child: Column(
@@ -582,7 +582,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
                   width: 40,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: AppTheme.mutedBorder(context),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -678,7 +678,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
           margin: const EdgeInsets.all(14),
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppTheme.cardSurface(context),
             borderRadius: BorderRadius.circular(28),
           ),
           child: Column(
@@ -690,7 +690,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
                   width: 42,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: AppTheme.mutedBorder(context),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -746,7 +746,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
                 decoration: BoxDecoration(
                   color: AppTheme.cardSurfaceAlt(context),
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.grey.shade200),
+                  border: Border.all(color: AppTheme.mutedBorder(context)),
                 ),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -889,7 +889,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
           margin: const EdgeInsets.all(14),
           padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppTheme.cardSurface(context),
             borderRadius: BorderRadius.circular(28),
           ),
           child: Column(
@@ -901,7 +901,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
                   width: 42,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: AppTheme.mutedBorder(context),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -1006,9 +1006,9 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
       child: Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Theme.of(context).scaffoldBackgroundColor,
+          color: AppTheme.cardSurfaceAlt(context),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: Colors.grey.shade200),
+          border: Border.all(color: AppTheme.mutedBorder(context)),
         ),
         child: Row(
           children: [
@@ -1068,10 +1068,10 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
       builder: (context, child) {
         return Theme(
           data: Theme.of(context).copyWith(
-            colorScheme: const ColorScheme.light(
+            colorScheme: Theme.of(context).colorScheme.copyWith(
               primary: AppTheme.primaryBlue,
               onPrimary: Colors.white,
-              onSurface: AppTheme.textDark,
+              onSurface: AppTheme.titleText(context),
             ),
           ),
           child: child!,
@@ -1099,7 +1099,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
     final filtered = _filteredBookings;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F7FC),
+      backgroundColor: AppTheme.pageBg(context),
       appBar: AppBar(
         backgroundColor: const Color(0xFF0A192F),
         foregroundColor: Colors.white,
@@ -1666,15 +1666,21 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
       margin: const EdgeInsets.fromLTRB(16, 14, 16, 0),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF0D6EFD), Color(0xFF0044B3)],
+        gradient: LinearGradient(
+          colors: AppTheme.isDark(context)
+              ? const [Color(0xFF162B45), Color(0xFF11243B)]
+              : const [Color(0xFF0D6EFD), Color(0xFF0044B3)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0D6EFD).withOpacity(0.35),
+            color:
+                (AppTheme.isDark(context)
+                        ? Colors.black
+                        : const Color(0xFF0D6EFD))
+                    .withOpacity(AppTheme.isDark(context) ? 0.3 : 0.35),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),
@@ -1842,7 +1848,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
         statusIcon = Icons.cancel_rounded;
         break;
       default:
-        statusColor = Colors.grey;
+        statusColor = AppTheme.iconMuted(context);
         statusLabel = booking.status;
         statusIcon = Icons.info_outline_rounded;
     }
@@ -1850,12 +1856,14 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colors.grey.shade200),
+        border: Border.all(color: AppTheme.border(context)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: Colors.black.withOpacity(
+              AppTheme.isDark(context) ? 0.18 : 0.03,
+            ),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -1976,7 +1984,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
                   ],
                 ),
                 const SizedBox(height: 12),
-                const Divider(height: 1, color: Color(0xFFF1F5F9)),
+                Divider(height: 1, color: AppTheme.mutedBorder(context)),
                 const SizedBox(height: 10),
 
                 // Customer info row
@@ -2022,13 +2030,17 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
                             ),
                             decoration: BoxDecoration(
                               color: isMahasiswa
-                                  ? const Color(0xFFEFF6FF)
-                                  : Theme.of(context).scaffoldBackgroundColor,
+                                  ? (AppTheme.isDark(context)
+                                        ? const Color(0xFF142C4A)
+                                        : const Color(0xFFEFF6FF))
+                                  : AppTheme.cardSurfaceAlt(context),
                               borderRadius: BorderRadius.circular(6),
                               border: Border.all(
                                 color: isMahasiswa
-                                    ? const Color(0xFFBFDBFE)
-                                    : Colors.grey.shade300,
+                                    ? (AppTheme.isDark(context)
+                                          ? const Color(0xFF2D4F75)
+                                          : const Color(0xFFBFDBFE))
+                                    : AppTheme.mutedBorder(context),
                               ),
                             ),
                             child: Text(
@@ -2039,8 +2051,10 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
                                 fontSize: 9,
                                 fontWeight: FontWeight.w700,
                                 color: isMahasiswa
-                                    ? AppTheme.primaryBlue
-                                    : AppTheme.textMuted,
+                                    ? (AppTheme.isDark(context)
+                                          ? const Color(0xFF8FC2FF)
+                                          : AppTheme.primaryBlue)
+                                    : AppTheme.subtleText(context),
                               ),
                             ),
                           ),
@@ -2133,10 +2147,12 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.06),
+            color: Colors.black.withOpacity(
+              AppTheme.isDark(context) ? 0.22 : 0.06,
+            ),
             blurRadius: 16,
             offset: const Offset(0, -4),
           ),
@@ -2212,7 +2228,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
       child: Container(
         margin: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.cardSurface(context),
           borderRadius: BorderRadius.circular(28),
         ),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
@@ -2226,7 +2242,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
                   width: 42,
                   height: 4,
                   decoration: BoxDecoration(
-                    color: Colors.grey.shade300,
+                    color: AppTheme.mutedBorder(context),
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
@@ -2271,7 +2287,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
                 decoration: BoxDecoration(
                   color: Theme.of(context).scaffoldBackgroundColor,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.grey.shade200),
+                  border: Border.all(color: AppTheme.mutedBorder(context)),
                 ),
                 child: Column(
                   children: [
@@ -2327,7 +2343,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
                 decoration: BoxDecoration(
                   color: Theme.of(context).scaffoldBackgroundColor,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: Colors.grey.shade200),
+                  border: Border.all(color: AppTheme.mutedBorder(context)),
                 ),
                 child: Column(
                   children: [
@@ -2433,7 +2449,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
                     fit: BoxFit.cover,
                     errorBuilder: (context, error, stackTrace) => Container(
                       height: 100,
-                      color: Colors.grey.shade100,
+                      color: AppTheme.cardSurfaceAlt(context),
                       alignment: Alignment.center,
                       child: Text(
                         'Gagal memuat foto bukti bayar',
@@ -2465,7 +2481,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
         children: [
           Text(
             label,
-            style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+            style: TextStyle(fontSize: 12, color: AppTheme.subtleText(context)),
           ),
           Flexible(
             child: Text(
@@ -2474,7 +2490,11 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
               style: TextStyle(
                 fontSize: isHighlight ? 14 : 12,
                 fontWeight: isHighlight ? FontWeight.w900 : FontWeight.w700,
-                color: isHighlight ? AppTheme.primaryBlue : AppTheme.textDark,
+                color: isHighlight
+                    ? (AppTheme.isDark(context)
+                          ? const Color(0xFF8FC2FF)
+                          : AppTheme.primaryBlue)
+                    : AppTheme.titleText(context),
               ),
             ),
           ),
