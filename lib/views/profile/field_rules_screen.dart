@@ -44,7 +44,7 @@ class _FieldRulesScreenState extends State<FieldRulesScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: const Color(0xFFF4F7FC),
+        backgroundColor: AppTheme.pageBg(context),
         body: Stack(
           children: [
             SingleChildScrollView(
@@ -57,7 +57,7 @@ class _FieldRulesScreenState extends State<FieldRulesScreen> {
                     offset: const Offset(0, -28),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF4F7FC),
+                        color: AppTheme.pageBg(context),
                         borderRadius: const BorderRadius.vertical(
                           top: Radius.circular(28),
                         ),
@@ -374,13 +374,19 @@ class _FieldRulesScreenState extends State<FieldRulesScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFFEAF2FF), Color(0xFFF7FAFF)],
+        gradient: LinearGradient(
+          colors: Theme.of(context).brightness == Brightness.dark
+              ? const [Color(0xFF162B45), Color(0xFF11243B)]
+              : const [Color(0xFFEAF2FF), Color(0xFFF7FAFF)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFD7E6FF)),
+        border: Border.all(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? const Color(0xFF27486E)
+              : const Color(0xFFD7E6FF),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -399,7 +405,7 @@ class _FieldRulesScreenState extends State<FieldRulesScreen> {
             ),
           ),
           const SizedBox(width: 12),
-          const Expanded(
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -408,7 +414,7 @@ class _FieldRulesScreenState extends State<FieldRulesScreen> {
                   style: TextStyle(
                     fontSize: 13.5,
                     fontWeight: FontWeight.w800,
-                    color: AppTheme.textDark,
+                    color: AppTheme.titleText(context),
                   ),
                 ),
                 SizedBox(height: 4),
@@ -416,7 +422,7 @@ class _FieldRulesScreenState extends State<FieldRulesScreen> {
                   'Dengan menggunakan lapangan, kamu dianggap telah membaca dan menyetujui seluruh aturan berikut.',
                   style: TextStyle(
                     fontSize: 11.5,
-                    color: AppTheme.textMuted,
+                    color: AppTheme.subtleText(context),
                     height: 1.5,
                   ),
                 ),
@@ -438,12 +444,20 @@ class _FieldRulesScreenState extends State<FieldRulesScreen> {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE8EEF6)),
+        border: Border.all(color: AppTheme.border(context)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withOpacity(0.05),
+            color:
+                (Theme.of(context).brightness == Brightness.dark
+                        ? Colors.black
+                        : const Color(0xFF0F172A))
+                    .withOpacity(
+                      Theme.of(context).brightness == Brightness.dark
+                          ? 0.22
+                          : 0.05,
+                    ),
             blurRadius: 16,
             offset: const Offset(0, 6),
           ),
@@ -467,10 +481,10 @@ class _FieldRulesScreenState extends State<FieldRulesScreen> {
               Expanded(
                 child: Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w800,
-                    color: AppTheme.textDark,
+                    color: AppTheme.titleText(context),
                   ),
                 ),
               ),
@@ -515,9 +529,9 @@ class _FieldRulesScreenState extends State<FieldRulesScreen> {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12.5,
-              color: AppTheme.textMuted,
+              color: AppTheme.subtleText(context),
               height: 1.5,
             ),
           ),
@@ -538,9 +552,15 @@ class _FieldRulesScreenState extends State<FieldRulesScreen> {
       width: double.infinity,
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF5F5),
+        color: Theme.of(context).brightness == Brightness.dark
+            ? const Color(0xFF3A1D24)
+            : const Color(0xFFFFF5F5),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFFECACA)),
+        border: Border.all(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? const Color(0xFF7F2A3A)
+              : const Color(0xFFFECACA),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -561,13 +581,15 @@ class _FieldRulesScreenState extends State<FieldRulesScreen> {
                 ),
               ),
               const SizedBox(width: 10),
-              const Expanded(
+              Expanded(
                 child: Text(
                   'Dilarang Keras',
                   style: TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w800,
-                    color: Color(0xFFB91C1C),
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFFFCA5A5)
+                        : const Color(0xFFB91C1C),
                   ),
                 ),
               ),
@@ -595,9 +617,11 @@ class _FieldRulesScreenState extends State<FieldRulesScreen> {
         Expanded(
           child: Text(
             text,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12.5,
-              color: Color(0xFF7F1D1D),
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? const Color(0xFFFECACA)
+                  : const Color(0xFF7F1D1D),
               height: 1.5,
             ),
           ),
@@ -611,21 +635,29 @@ class _FieldRulesScreenState extends State<FieldRulesScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
+        color: Theme.of(context).brightness == Brightness.dark
+            ? const Color(0xFF3A2F12)
+            : const Color(0xFFFFFBEB),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFFDE68A)),
+        border: Border.all(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? const Color(0xFF6B5316)
+              : const Color(0xFFFDE68A),
+        ),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.info_rounded, size: 18, color: Color(0xFFD97706)),
-          SizedBox(width: 10),
+          const Icon(Icons.info_rounded, size: 18, color: Color(0xFFD97706)),
+          const SizedBox(width: 10),
           Expanded(
             child: Text(
               'Pelanggaran terhadap aturan dapat mengakibatkan teguran, penghentian penggunaan lapangan, hingga pemblokiran akun.',
               style: TextStyle(
                 fontSize: 11.5,
-                color: Color(0xFF92400E),
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFFFDE68A)
+                    : const Color(0xFF92400E),
                 height: 1.5,
                 fontWeight: FontWeight.w600,
               ),

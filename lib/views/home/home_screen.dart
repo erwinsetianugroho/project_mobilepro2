@@ -62,7 +62,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final isMahasiswa = widget.profile.isMahasiswa;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFEEF3FA),
+      backgroundColor: AppTheme.pageBg(context),
       body: SafeArea(
         child: RefreshIndicator(
           onRefresh: _loadFields,
@@ -101,19 +101,19 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      const Text(
+                      Text(
                         'Rekomendasi Lapangan',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.w800,
-                          color: AppTheme.textDark,
+                          color: AppTheme.titleText(context),
                         ),
                       ),
                       Text(
                         '${_filteredFields.length} Lapangan',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
-                          color: AppTheme.textMuted,
+                          color: AppTheme.subtleText(context),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -624,9 +624,9 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFE9EEF5), width: 1),
+        border: Border.all(color: AppTheme.border(context), width: 1),
         boxShadow: [
           BoxShadow(
             color: const Color(0xFF0A192F).withOpacity(0.07),
@@ -770,17 +770,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                   const SizedBox(width: 4),
                                   Text(
                                     field.rating.toStringAsFixed(1),
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w800,
-                                      color: AppTheme.textDark,
+                                      color: AppTheme.titleText(context),
                                     ),
                                   ),
                                   const SizedBox(width: 8),
-                                  const Icon(
+                                  Icon(
                                     Icons.location_on_outlined,
                                     size: 13,
-                                    color: AppTheme.textMuted,
+                                    color: AppTheme.subtleText(context),
                                   ),
                                   const SizedBox(width: 3),
                                   Expanded(
@@ -790,9 +790,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                           : field.location,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: const TextStyle(
+                                      style: TextStyle(
                                         fontSize: 11.5,
-                                        color: AppTheme.textMuted,
+                                        color: AppTheme.subtleText(context),
                                       ),
                                     ),
                                   ),
@@ -848,12 +848,12 @@ class _HomeScreenState extends State<HomeScreen> {
                                     color: Color(0xFF0D6EFD),
                                   ),
                                 ),
-                                const Text(
+                                Text(
                                   '/jam',
                                   style: TextStyle(
                                     fontSize: 10,
                                     fontWeight: FontWeight.w600,
-                                    color: AppTheme.textMuted,
+                                    color: AppTheme.subtleText(context),
                                   ),
                                 ),
                               ],
@@ -954,17 +954,17 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildDetailButton(FieldModel field) {
     return TextButton.icon(
       onPressed: () => _showFieldDetailSheet(field),
-      icon: const Icon(
+      icon: Icon(
         Icons.info_outline_rounded,
         size: 16,
-        color: Color(0xFF64748B),
+        color: AppTheme.subtleText(context),
       ),
-      label: const Text(
+      label: Text(
         'Detail',
         style: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w700,
-          color: Color(0xFF64748B),
+          color: AppTheme.subtleText(context),
         ),
       ),
       style: TextButton.styleFrom(
@@ -986,7 +986,7 @@ class _HomeScreenState extends State<HomeScreen> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.cardSurface(context),
       barrierColor: Colors.black.withOpacity(0.4),
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
@@ -1025,10 +1025,10 @@ class _HomeScreenState extends State<HomeScreen> {
                           children: [
                             Text(
                               field.name,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 20,
                                 fontWeight: FontWeight.w900,
-                                color: AppTheme.textDark,
+                                color: AppTheme.titleText(context),
                               ),
                             ),
                             const SizedBox(height: 6),
@@ -1042,17 +1042,17 @@ class _HomeScreenState extends State<HomeScreen> {
                                 const SizedBox(width: 4),
                                 Text(
                                   field.rating.toStringAsFixed(1),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     fontWeight: FontWeight.w700,
-                                    color: AppTheme.textDark,
+                                    color: AppTheme.titleText(context),
                                   ),
                                 ),
-                                const Text(
+                                Text(
                                   ' • UBSI Tegal',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: AppTheme.textMuted,
+                                    color: AppTheme.subtleText(context),
                                   ),
                                 ),
                               ],
@@ -1069,10 +1069,10 @@ class _HomeScreenState extends State<HomeScreen> {
                             color: Color(0xFFF1F5F9),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.close_rounded,
                             size: 18,
-                            color: Color(0xFF64748B),
+                            color: AppTheme.subtleText(context),
                           ),
                         ),
                       ),
@@ -1107,12 +1107,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 20),
 
-                  const Text(
+                  Text(
                     'Detail Lapangan',
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
-                      color: AppTheme.textDark,
+                      color: AppTheme.titleText(context),
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -1142,11 +1142,11 @@ class _HomeScreenState extends State<HomeScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 'Harga siang / jam',
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: AppTheme.textMuted,
+                                  color: AppTheme.subtleText(context),
                                 ),
                               ),
                               const SizedBox(height: 4),
@@ -1161,9 +1161,9 @@ class _HomeScreenState extends State<HomeScreen> {
                               if (isMahasiswa && originalPrice > activePrice)
                                 Text(
                                   'Harga umum ${_currencyFormat.format(originalPrice)}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 11,
-                                    color: AppTheme.textMuted,
+                                    color: AppTheme.subtleText(context),
                                     decoration: TextDecoration.lineThrough,
                                   ),
                                 ),

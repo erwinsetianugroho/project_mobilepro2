@@ -215,11 +215,17 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
     final bottomInset = MediaQuery.of(context).padding.bottom;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F7FC),
+      backgroundColor: AppTheme.pageBg(context),
       appBar: AppBar(
-        title: const Text('Detail Pemesanan'),
-        backgroundColor: Colors.white,
-        foregroundColor: AppTheme.textDark,
+        title: Text(
+          'Detail Pemesanan',
+          style: TextStyle(
+            color: AppTheme.titleText(context),
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        backgroundColor: AppTheme.cardSurface(context),
+        foregroundColor: AppTheme.titleText(context),
         elevation: 0,
         centerTitle: true,
         actions: [
@@ -502,14 +508,14 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
             label: 'Tanggal Bermain',
             value: _formattedDate(_booking.bookingDate),
           ),
-          const Divider(height: 22, color: Color(0xFFF1F5F9)),
+          Divider(height: 22, color: AppTheme.mutedBorder(context)),
           _buildInfoRow(
             icon: Icons.schedule_rounded,
             color: const Color(0xFF0891B2),
             label: 'Jam Bermain',
             value: '${_timeRange(_booking)} WIB',
           ),
-          const Divider(height: 22, color: Color(0xFFF1F5F9)),
+          Divider(height: 22, color: AppTheme.mutedBorder(context)),
           _buildInfoRow(
             icon: Icons.hourglass_bottom_rounded,
             color: const Color(0xFFF59E0B),
@@ -537,10 +543,10 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Total Pembayaran',
                       style: TextStyle(
-                        color: AppTheme.textMuted,
+                        color: AppTheme.subtleText(context),
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
@@ -564,9 +570,9 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
             width: double.infinity,
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             decoration: BoxDecoration(
-              color: const Color(0xFFF7FAFE),
+              color: AppTheme.cardSurfaceAlt(context),
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: const Color(0xFFE9EEF5)),
+              border: Border.all(color: AppTheme.mutedBorder(context)),
             ),
             child: Row(
               children: [
@@ -581,8 +587,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                 Expanded(
                   child: Text(
                     _booking.paymentMethodDisplay,
-                    style: const TextStyle(
-                      color: AppTheme.textDark,
+                    style: TextStyle(
+                      color: AppTheme.titleText(context),
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -679,25 +685,33 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
               width: double.infinity,
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFFBEB),
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFF3A2F12)
+                    : const Color(0xFFFFFBEB),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFFDE68A)),
+                border: Border.all(
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? const Color(0xFF6B5316)
+                      : const Color(0xFFFDE68A),
+                ),
               ),
-              child: const Row(
+              child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(
+                  const Icon(
                     Icons.info_outline_rounded,
                     size: 17,
                     color: Color(0xFFD97706),
                   ),
-                  SizedBox(width: 8),
+                  const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Pembayaran dilakukan langsung di kasir kampus. '
                       'Tidak perlu mengunggah bukti transfer.',
                       style: TextStyle(
-                        color: Color(0xFF92400E),
+                        color: Theme.of(context).brightness == Brightness.dark
+                            ? const Color(0xFFFDE68A)
+                            : const Color(0xFF92400E),
                         fontSize: 11.5,
                         height: 1.5,
                         fontWeight: FontWeight.w600,
@@ -713,11 +727,11 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(vertical: 18, horizontal: 14),
               decoration: BoxDecoration(
-                color: const Color(0xFFF7FAFE),
+                color: AppTheme.cardSurfaceAlt(context),
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: const Color(0xFFE2E8F0)),
+                border: Border.all(color: AppTheme.border(context)),
               ),
-              child: const Column(
+              child: Column(
                 children: [
                   Icon(
                     Icons.add_photo_alternate_outlined,
@@ -728,7 +742,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   Text(
                     'Belum ada bukti transfer',
                     style: TextStyle(
-                      color: AppTheme.textDark,
+                      color: AppTheme.titleText(context),
                       fontSize: 12,
                       fontWeight: FontWeight.w700,
                     ),
@@ -737,7 +751,10 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                   Text(
                     'Unggah bukti pembayaran agar dapat diverifikasi admin.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: AppTheme.textMuted, fontSize: 10.5),
+                    style: TextStyle(
+                      color: AppTheme.subtleText(context),
+                      fontSize: 10.5,
+                    ),
                   ),
                 ],
               ),
@@ -778,21 +795,24 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
     if (!hasProof) return const SizedBox.shrink();
 
     if (_booking.isCompleted) {
-      return const Row(
+      return Row(
         children: [
           Icon(Icons.verified_rounded, size: 15, color: AppTheme.statusSuccess),
           SizedBox(width: 6),
           Expanded(
             child: Text(
               'Pembayaran telah diverifikasi admin.',
-              style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
+              style: TextStyle(
+                color: AppTheme.subtleText(context),
+                fontSize: 11,
+              ),
             ),
           ),
         ],
       );
     }
 
-    return const Row(
+    return Row(
       children: [
         Icon(
           Icons.check_circle_rounded,
@@ -803,7 +823,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
         Expanded(
           child: Text(
             'Bukti pembayaran sudah dikirim dan menunggu verifikasi admin.',
-            style: TextStyle(color: AppTheme.textMuted, fontSize: 11),
+            style: TextStyle(color: AppTheme.subtleText(context), fontSize: 11),
           ),
         ),
       ],
@@ -844,8 +864,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                       profile.fullName,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        color: AppTheme.textDark,
+                      style: TextStyle(
+                        color: AppTheme.titleText(context),
                         fontSize: 14,
                         fontWeight: FontWeight.w800,
                       ),
@@ -853,8 +873,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                     const SizedBox(height: 3),
                     Text(
                       profile.displayCategory,
-                      style: const TextStyle(
-                        color: AppTheme.textMuted,
+                      style: TextStyle(
+                        color: AppTheme.subtleText(context),
                         fontSize: 11,
                         fontWeight: FontWeight.w600,
                       ),
@@ -865,7 +885,9 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEFF6FF),
+                  color: Theme.of(context).brightness == Brightness.dark
+                      ? const Color(0xFF1A3558)
+                      : const Color(0xFFEFF6FF),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: Text(
@@ -879,7 +901,7 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
               ),
             ],
           ),
-          const Divider(height: 24, color: Color(0xFFF1F5F9)),
+          Divider(height: 24, color: AppTheme.mutedBorder(context)),
           _buildDetailRow('NIM', nim.isEmpty ? '-' : nim),
           _buildDetailRow('No. WhatsApp', phone.isEmpty ? '-' : phone),
         ],
@@ -892,9 +914,15 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFFBEB),
+        color: Theme.of(context).brightness == Brightness.dark
+            ? const Color(0xFF3A2F12)
+            : const Color(0xFFFFFBEB),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFFDE68A)),
+        border: Border.all(
+          color: Theme.of(context).brightness == Brightness.dark
+              ? const Color(0xFF6B5316)
+              : const Color(0xFFFDE68A),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -908,8 +936,10 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
           Expanded(
             child: Text(
               _booking.notes!.trim(),
-              style: const TextStyle(
-                color: Color(0xFF92400E),
+              style: TextStyle(
+                color: Theme.of(context).brightness == Brightness.dark
+                    ? const Color(0xFFFDE68A)
+                    : const Color(0xFF92400E),
                 fontSize: 12,
                 height: 1.5,
                 fontWeight: FontWeight.w600,
@@ -983,8 +1013,12 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
                 label: const Text('Hubungi Admin'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: const Color(0xFF128C7E),
-                  backgroundColor: Colors.white,
-                  side: const BorderSide(color: Color(0xFFB7E4D8)),
+                  backgroundColor: AppTheme.cardSurface(context),
+                  side: BorderSide(
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF1F6B5A)
+                        : const Color(0xFFB7E4D8),
+                  ),
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
@@ -1038,8 +1072,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
         const SizedBox(width: 6),
         Text(
           title,
-          style: const TextStyle(
-            color: AppTheme.textDark,
+          style: TextStyle(
+            color: AppTheme.titleText(context),
             fontSize: 13.5,
             fontWeight: FontWeight.w800,
           ),
@@ -1049,16 +1083,18 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
   }
 
   Widget _buildCard({required Widget child}) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE6EDF7)),
+        border: Border.all(color: AppTheme.border(context)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withOpacity(0.06),
+            color: (isDark ? Colors.black : const Color(0xFF0F172A))
+                .withOpacity(isDark ? 0.22 : 0.06),
             blurRadius: 18,
             offset: const Offset(0, 8),
           ),
@@ -1084,8 +1120,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
             children: [
               Text(
                 label,
-                style: const TextStyle(
-                  color: AppTheme.textMuted,
+                style: TextStyle(
+                  color: AppTheme.subtleText(context),
                   fontSize: 10.5,
                   fontWeight: FontWeight.w600,
                 ),
@@ -1093,8 +1129,8 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
               const SizedBox(height: 2),
               Text(
                 value,
-                style: const TextStyle(
-                  color: AppTheme.textDark,
+                style: TextStyle(
+                  color: AppTheme.titleText(context),
                   fontSize: 12.5,
                   fontWeight: FontWeight.w700,
                 ),
@@ -1128,15 +1164,18 @@ class _BookingDetailScreenState extends State<BookingDetailScreen> {
             width: 118,
             child: Text(
               label,
-              style: const TextStyle(color: AppTheme.textMuted, fontSize: 11.5),
+              style: TextStyle(
+                color: AppTheme.subtleText(context),
+                fontSize: 11.5,
+              ),
             ),
           ),
           Expanded(
             child: Text(
               value,
               textAlign: TextAlign.right,
-              style: const TextStyle(
-                color: AppTheme.textDark,
+              style: TextStyle(
+                color: AppTheme.titleText(context),
                 fontSize: 11.5,
                 fontWeight: FontWeight.w700,
               ),

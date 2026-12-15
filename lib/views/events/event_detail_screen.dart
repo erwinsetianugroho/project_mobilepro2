@@ -52,7 +52,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
       child: Scaffold(
-        backgroundColor: const Color(0xFFEEF3FA),
+        backgroundColor: AppTheme.pageBg(context),
         body: Stack(
           children: [
             CustomScrollView(
@@ -93,7 +93,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                     offset: const Offset(0, -32),
                     child: Container(
                       decoration: BoxDecoration(
-                        color: const Color(0xFFEEF3FA),
+                        color: AppTheme.pageBg(context),
                         borderRadius: const BorderRadius.vertical(
                           top: Radius.circular(28),
                         ),
@@ -124,7 +124,8 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                                     runSpacing: 6,
                                     children: [
                                       EventCategoryChip(event: event),
-                                      for (final sport in event.sportDisplayList)
+                                      for (final sport
+                                          in event.sportDisplayList)
                                         _buildSportPill(sport),
                                     ],
                                   ),
@@ -136,10 +137,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                             const SizedBox(height: 14),
                             Text(
                               event.title,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 23,
                                 fontWeight: FontWeight.w900,
-                                color: AppTheme.textDark,
+                                color: AppTheme.titleText(context),
                                 height: 1.2,
                               ),
                             ),
@@ -159,9 +160,9 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                               const SizedBox(height: 10),
                               Text(
                                 description,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 13,
-                                  color: AppTheme.textMuted,
+                                  color: AppTheme.subtleText(context),
                                   height: 1.65,
                                 ),
                               ),
@@ -239,15 +240,15 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0xFFF1F5F9),
+        color: AppTheme.cardSurfaceAlt(context),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(
         label,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 10.5,
           fontWeight: FontWeight.w700,
-          color: AppTheme.textMuted,
+          color: AppTheme.subtleText(context),
         ),
       ),
     );
@@ -256,20 +257,24 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
   Widget _buildInfoCard() {
     final event = widget.event;
 
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Colors.white, Color(0xFFF7FAFF)],
+        gradient: LinearGradient(
+          colors: isDark
+              ? const [Color(0xFF162B45), Color(0xFF11243B)]
+              : const [Colors.white, Color(0xFFF7FAFF)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFDCE5F2)),
+        border: Border.all(color: AppTheme.border(context)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withOpacity(0.10),
+            color: (isDark ? Colors.black : const Color(0xFF0F172A))
+                .withOpacity(isDark ? 0.22 : 0.10),
             blurRadius: 22,
             offset: const Offset(0, 10),
           ),
@@ -284,7 +289,11 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             const Color(0xFF0D6EFD),
           ),
           if (event.timeRange.isNotEmpty) ...[
-            const Divider(height: 24, indent: 50, color: Color(0xFFEDF2F8)),
+            Divider(
+              height: 24,
+              indent: 50,
+              color: AppTheme.mutedBorder(context),
+            ),
             _buildInfoRow(
               Icons.access_time_rounded,
               'Waktu',
@@ -292,7 +301,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
               const Color(0xFFF59E0B),
             ),
           ],
-          const Divider(height: 24, indent: 50, color: Color(0xFFEDF2F8)),
+          Divider(height: 24, indent: 50, color: AppTheme.mutedBorder(context)),
           _buildInfoRow(
             Icons.location_on_rounded,
             'Lokasi',
@@ -304,12 +313,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     );
   }
 
-  Widget _buildInfoRow(
-    IconData icon,
-    String label,
-    String value,
-    Color color,
-  ) {
+  Widget _buildInfoRow(IconData icon, String label, String value, Color color) {
     return Row(
       children: [
         Container(
@@ -328,20 +332,20 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
             children: [
               Text(
                 label.toUpperCase(),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.5,
-                  color: Color(0xFF475569),
+                  color: AppTheme.subtleText(context),
                 ),
               ),
               const SizedBox(height: 3),
               Text(
                 value,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w800,
-                  color: AppTheme.textDark,
+                  color: AppTheme.titleText(context),
                   height: 1.3,
                 ),
               ),
@@ -367,10 +371,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         const SizedBox(width: 10),
         Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w800,
-            color: AppTheme.textDark,
+            color: AppTheme.titleText(context),
           ),
         ),
       ],
@@ -386,7 +390,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: const Color(0xFFE2E8F0)),
       ),
-      child: const Row(
+      child: Row(
         children: [
           Icon(
             Icons.check_circle_rounded,
@@ -400,7 +404,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
               style: TextStyle(
                 fontSize: 11.5,
                 fontWeight: FontWeight.w600,
-                color: AppTheme.textMuted,
+                color: AppTheme.subtleText(context),
               ),
             ),
           ),

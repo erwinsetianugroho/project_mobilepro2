@@ -71,7 +71,10 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
             onPressed: () => Navigator.pop(context, true),
             child: const Text(
               'Hapus',
-              style: TextStyle(color: AppTheme.statusDanger, fontWeight: FontWeight.bold),
+              style: TextStyle(
+                color: AppTheme.statusDanger,
+                fontWeight: FontWeight.bold,
+              ),
             ),
           ),
         ],
@@ -104,7 +107,7 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFEEF3FA),
+      backgroundColor: AppTheme.pageBg(context),
       appBar: AppBar(
         title: const Text('Turnamen & Kegiatan'),
         backgroundColor: const Color(0xFF0A192F),
@@ -126,7 +129,10 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
           backgroundColor: AppTheme.primaryBlue,
           foregroundColor: Colors.white,
           icon: const Icon(Icons.add_rounded),
-          label: const Text('Tambah Kegiatan', style: TextStyle(fontWeight: FontWeight.bold)),
+          label: const Text(
+            'Tambah Kegiatan',
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
         ),
       ),
       body: RefreshIndicator(
@@ -135,33 +141,42 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
         child: _isLoading
             ? const Center(child: CircularProgressIndicator())
             : _events.isEmpty
-                ? ListView(
-                    physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                    padding: const EdgeInsets.fromLTRB(32, 32, 32, 180),
-                    children: const [
-                      SizedBox(height: 80),
-                      Icon(Icons.emoji_events_outlined, size: 64, color: AppTheme.textMuted),
-                      SizedBox(height: 14),
-                      Text(
-                        'Belum Ada Kegiatan',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-                      ),
-                      SizedBox(height: 6),
-                      Text(
-                        'Tambahkan turnamen atau kegiatan kampus untuk ditampilkan ke pengguna.',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
-                      ),
-                    ],
-                  )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 180),
-                    physics: const AlwaysScrollableScrollPhysics(parent: BouncingScrollPhysics()),
-                    itemCount: _events.length,
-                    separatorBuilder: (_, __) => const SizedBox(height: 12),
-                    itemBuilder: (context, index) => _buildEventCard(_events[index]),
+            ? ListView(
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
+                padding: const EdgeInsets.fromLTRB(32, 32, 32, 180),
+                children: const [
+                  SizedBox(height: 80),
+                  Icon(
+                    Icons.emoji_events_outlined,
+                    size: 64,
+                    color: AppTheme.textMuted,
                   ),
+                  SizedBox(height: 14),
+                  Text(
+                    'Belum Ada Kegiatan',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                  ),
+                  SizedBox(height: 6),
+                  Text(
+                    'Tambahkan turnamen atau kegiatan kampus untuk ditampilkan ke pengguna.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                  ),
+                ],
+              )
+            : ListView.separated(
+                padding: const EdgeInsets.fromLTRB(16, 16, 16, 180),
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
+                itemCount: _events.length,
+                separatorBuilder: (_, __) => const SizedBox(height: 12),
+                itemBuilder: (context, index) =>
+                    _buildEventCard(_events[index]),
+              ),
       ),
     );
   }
@@ -205,27 +220,31 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
                   event.title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w800,
-                    color: AppTheme.textDark,
+                    color: AppTheme.titleText(context),
                     height: 1.25,
                   ),
                 ),
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    const Icon(Icons.calendar_today_outlined, size: 13, color: Color(0xFF0D6EFD)),
+                    const Icon(
+                      Icons.calendar_today_outlined,
+                      size: 13,
+                      color: Color(0xFF0D6EFD),
+                    ),
                     const SizedBox(width: 5),
                     Expanded(
                       child: Text(
                         event.formattedDate,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 11,
                           fontWeight: FontWeight.w600,
-                          color: AppTheme.textMuted,
+                          color: AppTheme.subtleText(context),
                         ),
                       ),
                     ),
@@ -235,17 +254,21 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(Icons.sports_rounded, size: 13, color: Color(0xFF0D6EFD)),
+                      const Icon(
+                        Icons.sports_rounded,
+                        size: 13,
+                        color: Color(0xFF0D6EFD),
+                      ),
                       const SizedBox(width: 5),
                       Expanded(
                         child: Text(
                           event.sportDisplay,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 11,
                             fontWeight: FontWeight.w600,
-                            color: AppTheme.textMuted,
+                            color: AppTheme.subtleText(context),
                           ),
                         ),
                       ),
@@ -265,13 +288,20 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
                 _confirmDelete(event);
               }
             },
-            icon: const Icon(Icons.more_vert_rounded, color: AppTheme.textMuted),
+            icon: const Icon(
+              Icons.more_vert_rounded,
+              color: AppTheme.textMuted,
+            ),
             itemBuilder: (_) => const [
               PopupMenuItem(
                 value: 'edit',
                 child: Row(
                   children: [
-                    Icon(Icons.edit_outlined, size: 18, color: AppTheme.textDark),
+                    Icon(
+                      Icons.edit_outlined,
+                      size: 18,
+                      color: AppTheme.textDark,
+                    ),
                     SizedBox(width: 8),
                     Text('Edit'),
                   ],
@@ -281,9 +311,16 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
                 value: 'delete',
                 child: Row(
                   children: [
-                    Icon(Icons.delete_outline_rounded, size: 18, color: AppTheme.statusDanger),
+                    Icon(
+                      Icons.delete_outline_rounded,
+                      size: 18,
+                      color: AppTheme.statusDanger,
+                    ),
                     SizedBox(width: 8),
-                    Text('Hapus', style: TextStyle(color: AppTheme.statusDanger)),
+                    Text(
+                      'Hapus',
+                      style: TextStyle(color: AppTheme.statusDanger),
+                    ),
                   ],
                 ),
               ),
@@ -317,13 +354,13 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
     final label = event.isUpcoming
         ? 'Coming Soon'
         : event.isToday
-            ? 'Hari Ini'
-            : 'Selesai';
+        ? 'Hari Ini'
+        : 'Selesai';
     final color = event.isUpcoming
         ? const Color(0xFFF59E0B)
         : event.isToday
-            ? const Color(0xFF0D6EFD)
-            : AppTheme.textMuted;
+        ? const Color(0xFF0D6EFD)
+        : AppTheme.textMuted;
 
     return Row(
       children: [

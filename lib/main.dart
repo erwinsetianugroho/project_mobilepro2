@@ -4,6 +4,7 @@ import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:ubsi_sport/core/theme/app_theme.dart';
+import 'package:ubsi_sport/core/theme/theme_controller.dart';
 import 'package:ubsi_sport/services/notification_service.dart';
 import 'package:ubsi_sport/services/session_timeout_service.dart';
 import 'package:ubsi_sport/views/auth/auth_wrapper.dart';
@@ -13,10 +14,7 @@ final GlobalKey<NavigatorState> appNavigatorKey = GlobalKey<NavigatorState>();
 void _goToLoginAfterExpiry() {
   final navigator = appNavigatorKey.currentState;
   if (navigator == null) {
-    Future.delayed(
-      const Duration(milliseconds: 200),
-      _goToLoginAfterExpiry,
-    );
+    Future.delayed(const Duration(milliseconds: 200), _goToLoginAfterExpiry);
     return;
   }
 
@@ -48,6 +46,9 @@ void main() async {
   // Initialize local notification storage and platform channels.
   await NotificationService.instance.initialize();
 
+  // Load saved theme mode (system/light/dark).
+  await ThemeController.instance.load();
+
   // Logout otomatis setelah 10 menit tanpa aktivitas.
   SessionTimeoutService.instance.initialize();
   SessionTimeoutService.instance.onExpired = _goToLoginAfterExpiry;
@@ -64,30 +65,41 @@ class UbsiSportApp extends StatelessWidget {
     SessionTimeoutService.instance.initialize();
     SessionTimeoutService.instance.onExpired = _goToLoginAfterExpiry;
 
-    return MaterialApp(
-      title: 'UBSI Tegal Sport',
-      navigatorKey: appNavigatorKey,
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.theme,
-      locale: const Locale('id', 'ID'),
-      supportedLocales: const [Locale('id', 'ID'), Locale('en', 'US')],
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      builder: (context, child) {
-        return Listener(
-          behavior: HitTestBehavior.translucent,
-          onPointerDown: (_) => SessionTimeoutService.instance.recordActivity(),
-          onPointerMove: (_) => SessionTimeoutService.instance.recordActivity(),
-          onPointerHover: (_) => SessionTimeoutService.instance.recordActivity(),
-          onPointerSignal: (_) =>
-              SessionTimeoutService.instance.recordActivity(),
-          child: child ?? const SizedBox.shrink(),
+    final themeController = ThemeController.instance;
+    return AnimatedBuilder(
+      animation: themeController,
+      builder: (context, _) {
+        return MaterialApp(
+          title: 'UBSI Tegal Sport',
+          navigatorKey: appNavigatorKey,
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: themeController.mode,
+          locale: const Locale('id', 'ID'),
+          supportedLocales: const [Locale('id', 'ID'), Locale('en', 'US')],
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          builder: (context, child) {
+            return Listener(
+              behavior: HitTestBehavior.translucent,
+              onPointerDown: (_) =>
+                  SessionTimeoutService.instance.recordActivity(),
+              onPointerMove: (_) =>
+                  SessionTimeoutService.instance.recordActivity(),
+              onPointerHover: (_) =>
+                  SessionTimeoutService.instance.recordActivity(),
+              onPointerSignal: (_) =>
+                  SessionTimeoutService.instance.recordActivity(),
+              child: child ?? const SizedBox.shrink(),
+            );
+          },
+          home: const AuthWrapper(),
         );
       },
-      home: const AuthWrapper(),
     );
   }
 }

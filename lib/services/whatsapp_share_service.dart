@@ -22,10 +22,11 @@ class WhatsAppShareService {
     }
 
     try {
-      final result = await _channel.invokeMethod<bool>(
-        'sharePdfToWhatsApp',
-        {'bytes': bytes, 'fileName': fileName, 'text': text},
-      );
+      final result = await _channel.invokeMethod<bool>('sharePdfToWhatsApp', {
+        'bytes': bytes,
+        'fileName': fileName,
+        'text': text,
+      });
       debugPrint('[WhatsAppShare] direct share result: $result');
       return result ?? false;
     } on MissingPluginException catch (e) {

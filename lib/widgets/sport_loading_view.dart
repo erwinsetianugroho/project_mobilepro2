@@ -73,11 +73,7 @@ class _SportLoadingViewState extends State<SportLoadingView>
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [
-              Color(0xFFF7FBFF),
-              Color(0xFFEAF4FF),
-              Color(0xFFF3F8FF),
-            ],
+            colors: [Color(0xFFF7FBFF), Color(0xFFEAF4FF), Color(0xFFF3F8FF)],
           ),
         ),
         child: Stack(
@@ -106,17 +102,16 @@ class _SportLoadingViewState extends State<SportLoadingView>
               top: 140,
               left: -40,
               child: IgnorePointer(
-                child: _Glow(
-                  color: Colors.white.withOpacity(0.9),
-                  size: 180,
-                ),
+                child: _Glow(color: Colors.white.withOpacity(0.9), size: 180),
               ),
             ),
             LayoutBuilder(
               builder: (context, constraints) {
                 return SingleChildScrollView(
                   child: ConstrainedBox(
-                    constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                    constraints: BoxConstraints(
+                      minHeight: constraints.maxHeight,
+                    ),
                     child: Center(
                       child: Padding(
                         padding: const EdgeInsets.symmetric(
@@ -156,10 +151,7 @@ class _SportLoadingViewState extends State<SportLoadingView>
         builder: (context, child) {
           return Stack(
             alignment: Alignment.center,
-            children: [
-              for (var i = 0; i < 3; i++) _buildPulseRing(i),
-              child!,
-            ],
+            children: [for (var i = 0; i < 3; i++) _buildPulseRing(i), child!],
           );
         },
         child: ScaleTransition(
