@@ -59,6 +59,7 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => AlertDialog(
+        backgroundColor: AppTheme.cardSurface(context),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text('Hapus Kegiatan?'),
         content: Text('"${event.title}" akan dihapus permanen.'),
@@ -146,24 +147,31 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
                   parent: BouncingScrollPhysics(),
                 ),
                 padding: const EdgeInsets.fromLTRB(32, 32, 32, 180),
-                children: const [
-                  SizedBox(height: 80),
+                children: [
+                  const SizedBox(height: 80),
                   Icon(
                     Icons.emoji_events_outlined,
                     size: 64,
-                    color: AppTheme.textMuted,
+                    color: AppTheme.iconMuted(context),
                   ),
-                  SizedBox(height: 14),
+                  const SizedBox(height: 14),
                   Text(
                     'Belum Ada Kegiatan',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.titleText(context),
+                    ),
                   ),
-                  SizedBox(height: 6),
+                  const SizedBox(height: 6),
                   Text(
                     'Tambahkan turnamen atau kegiatan kampus untuk ditampilkan ke pengguna.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppTheme.subtleText(context),
+                    ),
                   ),
                 ],
               )
@@ -185,12 +193,20 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        border: Border.all(color: AppTheme.border(context)),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0F172A).withOpacity(0.05),
+            color:
+                (Theme.of(context).brightness == Brightness.dark
+                        ? Colors.black
+                        : const Color(0xFF0F172A))
+                    .withOpacity(
+                      Theme.of(context).brightness == Brightness.dark
+                          ? 0.22
+                          : 0.05,
+                    ),
             blurRadius: 16,
             offset: const Offset(0, 8),
           ),
@@ -230,10 +246,12 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
                 const SizedBox(height: 6),
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.calendar_today_outlined,
                       size: 13,
-                      color: Color(0xFF0D6EFD),
+                      color: AppTheme.isDark(context)
+                          ? const Color(0xFF8FC2FF)
+                          : const Color(0xFF0D6EFD),
                     ),
                     const SizedBox(width: 5),
                     Expanded(
@@ -254,10 +272,12 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
                   const SizedBox(height: 4),
                   Row(
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.sports_rounded,
                         size: 13,
-                        color: Color(0xFF0D6EFD),
+                        color: AppTheme.isDark(context)
+                            ? const Color(0xFF8FC2FF)
+                            : const Color(0xFF0D6EFD),
                       ),
                       const SizedBox(width: 5),
                       Expanded(
@@ -281,6 +301,7 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
             ),
           ),
           PopupMenuButton<String>(
+            color: AppTheme.cardSurface(context),
             onSelected: (value) {
               if (value == 'edit') {
                 _openForm(event);
@@ -288,11 +309,11 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
                 _confirmDelete(event);
               }
             },
-            icon: const Icon(
+            icon: Icon(
               Icons.more_vert_rounded,
-              color: AppTheme.textMuted,
+              color: AppTheme.iconMuted(context),
             ),
-            itemBuilder: (_) => const [
+            itemBuilder: (_) => [
               PopupMenuItem(
                 value: 'edit',
                 child: Row(
@@ -300,7 +321,7 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
                     Icon(
                       Icons.edit_outlined,
                       size: 18,
-                      color: AppTheme.textDark,
+                      color: AppTheme.titleText(context),
                     ),
                     SizedBox(width: 8),
                     Text('Edit'),
@@ -335,16 +356,24 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       decoration: BoxDecoration(
-        color: const Color(0xFFF59E0B).withOpacity(0.12),
+        color: AppTheme.isDark(context)
+            ? const Color(0xFF3A2F12)
+            : const Color(0xFFFEF3C7),
         borderRadius: BorderRadius.circular(10),
-        border: Border.all(color: const Color(0xFFF59E0B).withOpacity(0.3)),
+        border: Border.all(
+          color: AppTheme.isDark(context)
+              ? const Color(0xFF6B5316)
+              : const Color(0xFFFDE68A),
+        ),
       ),
-      child: const Text(
+      child: Text(
         'Draft',
         style: TextStyle(
           fontSize: 9.5,
           fontWeight: FontWeight.w800,
-          color: Color(0xFFF59E0B),
+          color: AppTheme.isDark(context)
+              ? const Color(0xFFFCD34D)
+              : const Color(0xFFF59E0B),
         ),
       ),
     );
@@ -359,8 +388,10 @@ class _ManageEventsScreenState extends State<ManageEventsScreen> {
     final color = event.isUpcoming
         ? const Color(0xFFF59E0B)
         : event.isToday
-        ? const Color(0xFF0D6EFD)
-        : AppTheme.textMuted;
+        ? (AppTheme.isDark(context)
+              ? const Color(0xFF8FC2FF)
+              : const Color(0xFF0D6EFD))
+        : AppTheme.iconMuted(context);
 
     return Row(
       children: [

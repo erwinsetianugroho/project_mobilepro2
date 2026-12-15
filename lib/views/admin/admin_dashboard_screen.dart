@@ -27,7 +27,7 @@ Future<bool?> _showStatusConfirmSheet(
         margin: const EdgeInsets.all(14),
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.cardSurface(context),
           borderRadius: BorderRadius.circular(28),
         ),
         child: Column(
@@ -37,7 +37,7 @@ Future<bool?> _showStatusConfirmSheet(
               width: 42,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey.shade300,
+                color: AppTheme.mutedBorder(context),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -129,48 +129,102 @@ Future<bool?> _showStatusConfirmSheet(
 }
 
 Future<bool?> _showLogoutConfirmSheet(BuildContext context) {
+  final isDark = AppTheme.isDark(context);
+  final cancelGreen = isDark
+      ? const Color(0xFF4ADE80)
+      : const Color(0xFF15803D);
+  final cancelFill = isDark ? const Color(0xFF123527) : const Color(0xFFDCFCE7);
+  final cancelBorder = isDark
+      ? const Color(0xFF1E6B4B)
+      : const Color(0xFF86EFAC);
+
   return showModalBottomSheet<bool>(
     context: context,
     backgroundColor: Colors.transparent,
-    barrierColor: Colors.black.withOpacity(0.45),
+    barrierColor: Colors.black.withOpacity(0.55),
+    isScrollControlled: true,
     builder: (ctx) => SafeArea(
       child: Container(
         margin: const EdgeInsets.all(14),
-        padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 22),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(28),
+          gradient: LinearGradient(
+            colors: isDark
+                ? const [Color(0xFF162B45), Color(0xFF11243B)]
+                : const [Color(0xFFFFFFFF), Color(0xFFF4F8FF)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(30),
+          border: Border.all(
+            color: isDark ? const Color(0xFF27486E) : const Color(0xFFE2EAF4),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: (isDark ? Colors.black : const Color(0xFF0A192F))
+                  .withOpacity(isDark ? 0.35 : 0.18),
+              blurRadius: 36,
+              offset: const Offset(0, 18),
+            ),
+          ],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: 42,
+              width: 44,
               height: 4,
               decoration: BoxDecoration(
-                color: Colors.grey.shade300,
+                color: AppTheme.mutedBorder(context),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            const SizedBox(height: 20),
-            Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppTheme.statusDanger.withOpacity(0.12),
-                shape: BoxShape.circle,
-              ),
-              child: const Icon(
-                Icons.logout_rounded,
-                color: AppTheme.statusDanger,
-                size: 32,
-              ),
+            const SizedBox(height: 18),
+            Stack(
+              alignment: Alignment.center,
+              children: [
+                Container(
+                  width: 92,
+                  height: 92,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: AppTheme.statusDanger.withOpacity(
+                      isDark ? 0.12 : 0.07,
+                    ),
+                  ),
+                ),
+                Container(
+                  width: 72,
+                  height: 72,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    gradient: const LinearGradient(
+                      colors: [Color(0xFFFF7A7A), Color(0xFFD32F2F)],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppTheme.statusDanger.withOpacity(0.38),
+                        blurRadius: 22,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.logout_rounded,
+                    color: Colors.white,
+                    size: 32,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             Text(
               'Keluar dari akun?',
               style: TextStyle(
-                fontSize: 18,
-                fontWeight: FontWeight.w800,
+                fontSize: 19,
+                fontWeight: FontWeight.w900,
                 color: AppTheme.titleText(context),
               ),
             ),
@@ -184,26 +238,64 @@ Future<bool?> _showLogoutConfirmSheet(BuildContext context) {
                 height: 1.4,
               ),
             ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+              decoration: BoxDecoration(
+                color: isDark
+                    ? const Color(0xFF1A3558)
+                    : const Color(0xFFEFF6FF),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: isDark
+                      ? const Color(0xFF2D4F75)
+                      : const Color(0xFFD6E8FF),
+                ),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.info_outline_rounded,
+                    size: 14,
+                    color: isDark
+                        ? const Color(0xFF8FC2FF)
+                        : AppTheme.primaryBlue,
+                  ),
+                  const SizedBox(width: 6),
+                  Text(
+                    'Sesi admin akan berakhir',
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppTheme.bodyText(context),
+                    ),
+                  ),
+                ],
+              ),
+            ),
             const SizedBox(height: 22),
             Row(
               children: [
                 Expanded(
                   child: SizedBox(
-                    height: 46,
-                    child: OutlinedButton(
+                    height: 48,
+                    child: OutlinedButton.icon(
                       onPressed: () => Navigator.pop(ctx, false),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: AppTheme.titleText(context),
-                        side: BorderSide(color: AppTheme.mutedBorder(context)),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      child: const Text(
+                      icon: const Icon(Icons.close_rounded, size: 17),
+                      label: const Text(
                         'Batal',
                         style: TextStyle(
                           fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: cancelFill,
+                        foregroundColor: cancelGreen,
+                        side: BorderSide(color: cancelBorder, width: 1.2),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
                         ),
                       ),
                     ),
@@ -212,21 +304,23 @@ Future<bool?> _showLogoutConfirmSheet(BuildContext context) {
                 const SizedBox(width: 10),
                 Expanded(
                   child: SizedBox(
-                    height: 46,
-                    child: ElevatedButton(
+                    height: 48,
+                    child: ElevatedButton.icon(
                       onPressed: () => Navigator.pop(ctx, true),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: AppTheme.statusDanger,
-                        foregroundColor: Colors.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      child: const Text(
+                      icon: const Icon(Icons.logout_rounded, size: 17),
+                      label: const Text(
                         'Ya, Keluar',
                         style: TextStyle(
                           fontSize: 13,
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.statusDanger,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(16),
                         ),
                       ),
                     ),
@@ -920,13 +1014,17 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE8F1FF),
+                  color: isDark
+                      ? const Color(0xFF1A3558)
+                      : const Color(0xFFE8F1FF),
                   borderRadius: BorderRadius.circular(11),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.insights_rounded,
                   size: 19,
-                  color: Color(0xFF0D6EFD),
+                  color: isDark
+                      ? const Color(0xFF8FC2FF)
+                      : const Color(0xFF0D6EFD),
                 ),
               ),
               const SizedBox(width: 10),
@@ -960,11 +1058,17 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFECFDF5),
+                  color: isDark
+                      ? const Color(0xFF123527)
+                      : const Color(0xFFECFDF5),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: const Color(0xFFBBF7D0)),
+                  border: Border.all(
+                    color: isDark
+                        ? const Color(0xFF1E6B4B)
+                        : const Color(0xFFBBF7D0),
+                  ),
                 ),
-                child: const Row(
+                child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     SizedBox(
@@ -983,7 +1087,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       style: TextStyle(
                         fontSize: 9,
                         fontWeight: FontWeight.w700,
-                        color: Color(0xFF15803D),
+                        color: isDark
+                            ? const Color(0xFF86EFAC)
+                            : const Color(0xFF15803D),
                       ),
                     ),
                   ],
@@ -1044,14 +1150,22 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 padding: const EdgeInsets.all(13),
                 decoration: BoxDecoration(
                   color: Color.alphaBlend(
-                    stat.color.withOpacity(0.06),
-                    Colors.white,
+                    stat.color.withOpacity(
+                      AppTheme.isDark(context) ? 0.12 : 0.06,
+                    ),
+                    AppTheme.cardSurface(context),
                   ),
                   borderRadius: BorderRadius.circular(16),
                   border: Border.all(color: stat.color.withOpacity(0.14)),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF0A192F).withOpacity(0.04),
+                      color:
+                          (AppTheme.isDark(context)
+                                  ? Colors.black
+                                  : const Color(0xFF0A192F))
+                              .withOpacity(
+                                AppTheme.isDark(context) ? 0.12 : 0.04,
+                              ),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -1077,8 +1191,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                             stat.label,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Color(0xFF64748B),
+                            style: TextStyle(
+                              color: AppTheme.subtleText(context),
                               fontSize: 10,
                               height: 1.25,
                               fontWeight: FontWeight.w600,
@@ -1238,8 +1352,10 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         children: [
           Container(
             padding: const EdgeInsets.all(20),
-            decoration: const BoxDecoration(
-              color: Color(0xFFEFF6FF),
+            decoration: BoxDecoration(
+              color: AppTheme.isDark(context)
+                  ? const Color(0xFF142C4A)
+                  : const Color(0xFFEFF6FF),
               shape: BoxShape.circle,
             ),
             child: const Icon(
@@ -1253,7 +1369,11 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             _hasActiveFilters
                 ? 'Tidak ada pesanan yang cocok'
                 : 'Belum ada pesanan',
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.bold,
+              color: AppTheme.titleText(context),
+            ),
           ),
           const SizedBox(height: 6),
           Text(
@@ -1298,17 +1418,25 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
       onTap: () => _openBookingDetail(item),
       child: Container(
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.cardSurface(context),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFE6EDF7), width: 1),
+          border: Border.all(color: AppTheme.border(context), width: 1),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0A192F).withOpacity(0.09),
+              color:
+                  (AppTheme.isDark(context)
+                          ? Colors.black
+                          : const Color(0xFF0A192F))
+                      .withOpacity(AppTheme.isDark(context) ? 0.25 : 0.09),
               blurRadius: 26,
               offset: const Offset(0, 12),
             ),
             BoxShadow(
-              color: const Color(0xFF0A192F).withOpacity(0.04),
+              color:
+                  (AppTheme.isDark(context)
+                          ? Colors.black
+                          : const Color(0xFF0A192F))
+                      .withOpacity(AppTheme.isDark(context) ? 0.12 : 0.04),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -1429,7 +1557,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                               vertical: 3,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFEFF6FF),
+                              color: AppTheme.isDark(context)
+                                  ? const Color(0xFF142C4A)
+                                  : const Color(0xFFEFF6FF),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: const Row(
@@ -1463,7 +1593,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                       ],
                     ),
                     const Spacer(),
-                    Divider(height: 16, color: Colors.grey.shade100),
+                    Divider(height: 16, color: AppTheme.mutedBorder(context)),
                     if (isPending)
                       Row(
                         children: [
@@ -1562,13 +1692,13 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: const Color(0xFFF4F7FC),
+        color: AppTheme.cardSurfaceAlt(context),
         borderRadius: BorderRadius.circular(8),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 11, color: AppTheme.textMuted),
+          Icon(icon, size: 11, color: AppTheme.iconMuted(context)),
           const SizedBox(width: 4),
           Text(
             text,
@@ -1603,7 +1733,9 @@ class _SkeletonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final grey = Colors.grey.shade200;
+    final grey = AppTheme.isDark(context)
+        ? const Color(0xFF24405F)
+        : Colors.grey.shade200;
 
     Widget line(double width, double height) {
       return Container(
@@ -1619,17 +1751,25 @@ class _SkeletonCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE6EDF7), width: 1),
+        border: Border.all(color: AppTheme.border(context), width: 1),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0A192F).withOpacity(0.09),
+            color:
+                (AppTheme.isDark(context)
+                        ? Colors.black
+                        : const Color(0xFF0A192F))
+                    .withOpacity(AppTheme.isDark(context) ? 0.25 : 0.09),
             blurRadius: 26,
             offset: const Offset(0, 12),
           ),
           BoxShadow(
-            color: const Color(0xFF0A192F).withOpacity(0.04),
+            color:
+                (AppTheme.isDark(context)
+                        ? Colors.black
+                        : const Color(0xFF0A192F))
+                    .withOpacity(AppTheme.isDark(context) ? 0.12 : 0.04),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -1803,17 +1943,29 @@ class _BookingDetailPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.cardSurface(context),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFE6EDF7), width: 1),
+                border: Border.all(color: AppTheme.border(context), width: 1),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF0A192F).withOpacity(0.09),
+                    color:
+                        (AppTheme.isDark(context)
+                                ? Colors.black
+                                : const Color(0xFF0A192F))
+                            .withOpacity(
+                              AppTheme.isDark(context) ? 0.25 : 0.09,
+                            ),
                     blurRadius: 26,
                     offset: const Offset(0, 12),
                   ),
                   BoxShadow(
-                    color: const Color(0xFF0A192F).withOpacity(0.04),
+                    color:
+                        (AppTheme.isDark(context)
+                                ? Colors.black
+                                : const Color(0xFF0A192F))
+                            .withOpacity(
+                              AppTheme.isDark(context) ? 0.12 : 0.04,
+                            ),
                     blurRadius: 6,
                     offset: const Offset(0, 2),
                   ),
@@ -1877,7 +2029,7 @@ class _BookingDetailPage extends StatelessWidget {
                       ),
                     ],
                   ),
-                  const Divider(height: 28, color: Color(0xFFF1F5F9)),
+                  Divider(height: 28, color: AppTheme.mutedBorder(context)),
                   _detailRow(context, 'NIM', booking.profile?.nim ?? '-'),
                   _detailRow(
                     context,
@@ -1929,17 +2081,29 @@ class _BookingDetailPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppTheme.cardSurface(context),
                 borderRadius: BorderRadius.circular(20),
-                border: Border.all(color: const Color(0xFFE6EDF7), width: 1),
+                border: Border.all(color: AppTheme.border(context), width: 1),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF0A192F).withOpacity(0.09),
+                    color:
+                        (AppTheme.isDark(context)
+                                ? Colors.black
+                                : const Color(0xFF0A192F))
+                            .withOpacity(
+                              AppTheme.isDark(context) ? 0.25 : 0.09,
+                            ),
                     blurRadius: 26,
                     offset: const Offset(0, 12),
                   ),
                   BoxShadow(
-                    color: const Color(0xFF0A192F).withOpacity(0.04),
+                    color:
+                        (AppTheme.isDark(context)
+                                ? Colors.black
+                                : const Color(0xFF0A192F))
+                            .withOpacity(
+                              AppTheme.isDark(context) ? 0.12 : 0.04,
+                            ),
                     blurRadius: 6,
                     offset: const Offset(0, 2),
                   ),
@@ -2006,7 +2170,7 @@ class _BookingDetailPage extends StatelessWidget {
                       padding: const EdgeInsets.all(20),
                       width: double.infinity,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF4F7FC),
+                        color: AppTheme.cardSurfaceAlt(context),
                         borderRadius: BorderRadius.circular(14),
                       ),
                       child: Column(

@@ -209,13 +209,13 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
     return InputDecoration(
       hintText: hint,
       prefixText: prefixText,
-      hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+      hintStyle: TextStyle(color: AppTheme.subtleText(context), fontSize: 13),
       filled: true,
-      fillColor: const Color(0xFFF4F7FC),
+      fillColor: AppTheme.inputFill(context),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+        borderSide: BorderSide(color: AppTheme.mutedBorder(context)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -238,10 +238,10 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
       children: [
         Text(
           label,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w700,
-            color: AppTheme.textDark,
+            color: AppTheme.titleText(context),
           ),
         ),
         const SizedBox(height: 6),
@@ -256,11 +256,14 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
       margin: const EdgeInsets.only(bottom: 14),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: AppTheme.border(context)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.03),
+            color: Colors.black.withOpacity(
+              AppTheme.isDark(context) ? 0.18 : 0.03,
+            ),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -271,10 +274,10 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
         children: [
           Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w800,
-              color: AppTheme.textDark,
+              color: AppTheme.titleText(context),
             ),
           ),
           const SizedBox(height: 14),
@@ -296,12 +299,14 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
             duration: const Duration(milliseconds: 180),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
             decoration: BoxDecoration(
-              color: selected ? AppTheme.primaryBlue : const Color(0xFFF4F7FC),
+              color: selected
+                  ? AppTheme.primaryBlue
+                  : AppTheme.inputFill(context),
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: selected
                     ? AppTheme.primaryBlue
-                    : const Color(0xFFE2E8F0),
+                    : AppTheme.mutedBorder(context),
               ),
             ),
             child: Text(
@@ -309,7 +314,7 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
               style: TextStyle(
                 fontSize: 12,
                 fontWeight: FontWeight.w700,
-                color: selected ? Colors.white : AppTheme.textDark,
+                color: selected ? Colors.white : AppTheme.titleText(context),
               ),
             ),
           ),
@@ -327,7 +332,7 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFF4F7FC),
+        color: AppTheme.inputFill(context),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Row(
@@ -338,18 +343,18 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.w700,
-                    color: AppTheme.textDark,
+                    color: AppTheme.titleText(context),
                   ),
                 ),
                 const SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 10,
-                    color: AppTheme.textMuted,
+                    color: AppTheme.subtleText(context),
                   ),
                 ),
               ],
@@ -364,7 +369,7 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F7FC),
+      backgroundColor: AppTheme.pageBg(context),
       appBar: AppBar(
         title: Text(_isEdit ? 'Edit Lapangan' : 'Tambah Lapangan'),
         backgroundColor: const Color(0xFF0A192F),
@@ -387,9 +392,9 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                 'Nama Lapangan',
                 TextFormField(
                   controller: _nameController,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: AppTheme.textDark,
+                    color: AppTheme.titleText(context),
                   ),
                   textCapitalization: TextCapitalization.words,
                   decoration: _inputDecoration(
@@ -410,9 +415,9 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                 'Lokasi',
                 TextFormField(
                   controller: _locationController,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: AppTheme.textDark,
+                    color: AppTheme.titleText(context),
                   ),
                   decoration: _inputDecoration(
                     hint: 'Contoh: Kampus UBSI Tegal',
@@ -445,9 +450,9 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                       controller: _hargaUmumController,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: AppTheme.textDark,
+                        color: AppTheme.titleText(context),
                       ),
                       decoration: _inputDecoration(
                         hint: '100000',
@@ -468,9 +473,9 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                       controller: _hargaMahasiswaController,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: AppTheme.textDark,
+                        color: AppTheme.titleText(context),
                       ),
                       decoration: _inputDecoration(
                         hint: '30000',
@@ -510,17 +515,25 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
               Container(
                 padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF0F7FF),
+                  color: AppTheme.isDark(context)
+                      ? const Color(0xFF142C4A)
+                      : const Color(0xFFF0F7FF),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0xFFD6E8FF)),
+                  border: Border.all(
+                    color: AppTheme.isDark(context)
+                        ? const Color(0xFF2D4F75)
+                        : const Color(0xFFD6E8FF),
+                  ),
                 ),
-                child: const Row(
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Icon(
                       Icons.nightlight_round,
                       size: 18,
-                      color: Color(0xFF0D6EFD),
+                      color: AppTheme.isDark(context)
+                          ? const Color(0xFF8FC2FF)
+                          : const Color(0xFF0D6EFD),
                     ),
                     SizedBox(width: 8),
                     Expanded(
@@ -529,7 +542,9 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                         style: TextStyle(
                           fontSize: 11,
                           height: 1.4,
-                          color: Color(0xFF1D4ED8),
+                          color: AppTheme.isDark(context)
+                              ? const Color(0xFFBBD8FF)
+                              : const Color(0xFF1D4ED8),
                         ),
                       ),
                     ),
@@ -546,9 +561,9 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                       controller: _hargaMalamUmumController,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: AppTheme.textDark,
+                        color: AppTheme.titleText(context),
                       ),
                       decoration: _inputDecoration(
                         hint: '0',
@@ -571,9 +586,9 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                       controller: _hargaMalamMahasiswaController,
                       keyboardType: TextInputType.number,
                       inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
-                        color: AppTheme.textDark,
+                        color: AppTheme.titleText(context),
                       ),
                       decoration: _inputDecoration(
                         hint: '0',
@@ -619,9 +634,9 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                   keyboardType: const TextInputType.numberWithOptions(
                     decimal: true,
                   ),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: AppTheme.textDark,
+                    color: AppTheme.titleText(context),
                   ),
                   decoration: _inputDecoration(hint: '4.8'),
                   validator: (value) {
@@ -642,9 +657,9 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                 TextFormField(
                   controller: _descriptionController,
                   maxLines: 3,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: AppTheme.textDark,
+                    color: AppTheme.titleText(context),
                   ),
                   decoration: _inputDecoration(
                     hint: 'Fasilitas, ukuran lapangan, dll.',
@@ -657,9 +672,9 @@ class _FieldFormScreenState extends State<FieldFormScreen> {
                 TextFormField(
                   controller: _imageUrlController,
                   keyboardType: TextInputType.url,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
-                    color: AppTheme.textDark,
+                    color: AppTheme.titleText(context),
                   ),
                   decoration: _inputDecoration(hint: 'https://...'),
                 ),

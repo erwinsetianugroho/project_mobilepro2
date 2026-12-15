@@ -125,24 +125,31 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
                   parent: BouncingScrollPhysics(),
                 ),
                 padding: const EdgeInsets.fromLTRB(32, 32, 32, 180),
-                children: const [
-                  SizedBox(height: 80),
+                children: [
+                  const SizedBox(height: 80),
                   Icon(
                     Icons.stadium_outlined,
                     size: 64,
-                    color: AppTheme.textMuted,
+                    color: AppTheme.iconMuted(context),
                   ),
-                  SizedBox(height: 14),
+                  const SizedBox(height: 14),
                   Text(
                     'Belum Ada Lapangan',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.titleText(context),
+                    ),
                   ),
-                  SizedBox(height: 6),
+                  const SizedBox(height: 6),
                   Text(
                     'Tekan tombol "Tambah Lapangan" untuk membuat lapangan baru.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 12, color: AppTheme.textMuted),
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: AppTheme.subtleText(context),
+                    ),
                   ),
                 ],
               )
@@ -161,20 +168,23 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
   }
 
   Widget _buildFieldCard(FieldModel field) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0xFFE6EDF7), width: 1),
+        border: Border.all(color: AppTheme.border(context), width: 1),
         boxShadow: [
           BoxShadow(
-            color: const Color(0xFF0A192F).withOpacity(0.09),
+            color: (isDark ? Colors.black : const Color(0xFF0A192F))
+                .withOpacity(isDark ? 0.25 : 0.09),
             blurRadius: 26,
             offset: const Offset(0, 12),
           ),
           BoxShadow(
-            color: const Color(0xFF0A192F).withOpacity(0.04),
+            color: (isDark ? Colors.black : const Color(0xFF0A192F))
+                .withOpacity(isDark ? 0.12 : 0.04),
             blurRadius: 6,
             offset: const Offset(0, 2),
           ),
@@ -223,7 +233,9 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
                       ),
                       decoration: BoxDecoration(
                         color: field.isActive
-                            ? const Color(0xFFDCFCE7)
+                            ? (Theme.of(context).brightness == Brightness.dark
+                                  ? const Color(0xFF123527)
+                                  : const Color(0xFFDCFCE7))
                             : AppTheme.cardSurfaceAlt(context),
                         borderRadius: BorderRadius.circular(10),
                       ),
@@ -233,7 +245,9 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
                           fontSize: 9,
                           fontWeight: FontWeight.w800,
                           color: field.isActive
-                              ? const Color(0xFF15803D)
+                              ? (Theme.of(context).brightness == Brightness.dark
+                                    ? const Color(0xFF86EFAC)
+                                    : const Color(0xFF15803D))
                               : AppTheme.bodyText(context),
                         ),
                       ),
@@ -245,9 +259,9 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
                   '${field.typeDisplayName} • ${field.isIndoor ? "Indoor" : "Outdoor"} • ${field.location}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
-                    color: Color(0xFF475569),
+                    color: AppTheme.subtleText(context),
                     fontWeight: FontWeight.w500,
                   ),
                 ),
@@ -259,9 +273,9 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: Theme.of(context).scaffoldBackgroundColor,
+                    color: AppTheme.cardSurfaceAlt(context),
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: const Color(0xFFEEF2F7)),
+                    border: Border.all(color: AppTheme.mutedBorder(context)),
                   ),
                   child: Column(
                     children: [
@@ -291,9 +305,10 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
             ),
           ),
           PopupMenuButton<String>(
-            icon: const Icon(
+            color: AppTheme.cardSurface(context),
+            icon: Icon(
               Icons.more_vert_rounded,
-              color: Color(0xFF475569),
+              color: AppTheme.iconMuted(context),
               size: 20,
             ),
             shape: RoundedRectangleBorder(
@@ -349,19 +364,21 @@ class _ManageFieldsScreenState extends State<ManageFieldsScreen> {
           width: 76,
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 10,
               fontWeight: FontWeight.w600,
-              color: Color(0xFF475569),
+              color: AppTheme.subtleText(context),
             ),
           ),
         ),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 12,
             fontWeight: FontWeight.w900,
-            color: Color(0xFF0B5ED7),
+            color: AppTheme.isDark(context)
+                ? const Color(0xFF8FC2FF)
+                : const Color(0xFF0B5ED7),
           ),
         ),
       ],
@@ -414,11 +431,16 @@ class _DeleteFieldDialogState extends State<_DeleteFieldDialog> {
         width: 360,
         padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.cardSurface(context),
           borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: AppTheme.border(context)),
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0A192F).withOpacity(0.18),
+              color:
+                  (Theme.of(context).brightness == Brightness.dark
+                          ? Colors.black
+                          : const Color(0xFF0A192F))
+                      .withOpacity(0.18),
               blurRadius: 40,
               offset: const Offset(0, 20),
             ),
@@ -472,7 +494,7 @@ class _DeleteFieldDialogState extends State<_DeleteFieldDialog> {
                           : () => Navigator.pop(context, false),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: AppTheme.subtleText(context),
-                        side: const BorderSide(color: Color(0xFFE2E8F0)),
+                        side: BorderSide(color: AppTheme.mutedBorder(context)),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),

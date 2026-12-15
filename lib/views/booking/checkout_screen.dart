@@ -281,10 +281,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       ? 'Bukti Pembayaran\nBerhasil Dikirim'
                       : 'Booking Berhasil!',
                   textAlign: TextAlign.center,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w900,
-                    color: Color(0xFF0A192F),
+                    color: AppTheme.titleText(context),
                     height: 1.22,
                   ),
                 ),
@@ -340,24 +340,24 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   width: double.infinity,
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF7FAFE),
+                    color: AppTheme.cardSurfaceAlt(context),
                     borderRadius: BorderRadius.circular(18),
-                    border: Border.all(color: const Color(0xFFE9EEF5)),
+                    border: Border.all(color: AppTheme.border(context)),
                   ),
                   child: Column(
                     children: [
                       _buildDialogRow('Lapangan', widget.field.name),
-                      const Divider(height: 18, color: Color(0xFFE9EEF5)),
+                      Divider(height: 18, color: AppTheme.border(context)),
                       _buildDialogRow(
                         'Jadwal',
                         '$formattedDate • $start-$end WIB',
                       ),
-                      const Divider(height: 18, color: Color(0xFFE9EEF5)),
+                      Divider(height: 18, color: AppTheme.border(context)),
                       _buildDialogRow(
                         'Metode',
                         isTransfer ? 'Transfer Bank' : 'Bayar di Kasir',
                       ),
-                      const Divider(height: 18, color: Color(0xFFE9EEF5)),
+                      Divider(height: 18, color: AppTheme.border(context)),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -370,10 +370,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                           ),
                           Text(
                             _currencyFormat.format(widget.totalPrice),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 15,
                               fontWeight: FontWeight.w900,
-                              color: Color(0xFF0D6EFD),
+                              color: AppTheme.isDark(context)
+                                  ? const Color(0xFF8FC2FF)
+                                  : const Color(0xFF0D6EFD),
                             ),
                           ),
                         ],
@@ -499,7 +501,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     final formattedDate = DateFormat('dd MMM yyyy').format(widget.bookingDate);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF4F7FC),
+      backgroundColor: AppTheme.pageBg(context),
       appBar: AppBar(
         title: Text(
           'Checkout & Pembayaran',
@@ -562,11 +564,11 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return Container(
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(24),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withOpacity(AppTheme.isDark(context) ? 0.25 : 0.04),
             blurRadius: 16,
             offset: const Offset(0, 4),
           ),
@@ -588,13 +590,17 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
               Container(
                 padding: const EdgeInsets.all(6),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFEFF6FF),
+                decoration: BoxDecoration(
+                  color: AppTheme.isDark(context)
+                      ? const Color(0xFF123A67)
+                      : const Color(0xFFEFF6FF),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.receipt_rounded,
-                  color: Color(0xFF0D6EFD),
+                  color: AppTheme.isDark(context)
+                      ? const Color(0xFF8FC2FF)
+                      : const Color(0xFF0D6EFD),
                   size: 20,
                 ),
               ),
@@ -624,9 +630,10 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                   children: [
                     Text(
                       widget.field.name,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontWeight: FontWeight.w800,
                         fontSize: 15,
+                        color: AppTheme.titleText(context),
                       ),
                     ),
                     const SizedBox(height: 4),
@@ -652,7 +659,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
             ],
           ),
-          const Divider(height: 28, color: Color(0xFFF1F5F9)),
+          Divider(height: 28, color: AppTheme.border(context)),
 
           // Key Value Table Rows
           _buildSummaryRow('Tanggal', formattedDate),
@@ -665,7 +672,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           _buildSummaryRow('Durasi', '$durationHours jam'),
           const SizedBox(height: 8),
           _buildSummaryRow('Kategori', widget.profile.displayCategory),
-          const Divider(height: 24, color: Color(0xFFF1F5F9)),
+          Divider(height: 24, color: AppTheme.border(context)),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -679,10 +686,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               ),
               Text(
                 _currencyFormat.format(widget.totalPrice),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 18,
                   fontWeight: FontWeight.w900,
-                  color: Color(0xFF0D6EFD),
+                  color: AppTheme.isDark(context)
+                      ? const Color(0xFF8FC2FF)
+                      : const Color(0xFF0D6EFD),
                 ),
               ),
             ],
@@ -716,8 +725,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F2238),
+        color: AppTheme.isDark(context)
+            ? const Color(0xFF0B1B30)
+            : const Color(0xFF0F2238),
         borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: AppTheme.isDark(context)
+              ? const Color(0xFF27486E)
+              : Colors.transparent,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -804,11 +820,15 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                                 height: 120,
                                 width: double.infinity,
                                 alignment: Alignment.center,
-                                color: const Color(0xFFEFF6FF),
-                                child: const Icon(
+                                color: AppTheme.isDark(context)
+                                    ? const Color(0xFF123A67)
+                                    : const Color(0xFFEFF6FF),
+                                child: Icon(
                                   Icons.image_outlined,
                                   size: 40,
-                                  color: Color(0xFF0D6EFD),
+                                  color: AppTheme.isDark(context)
+                                      ? const Color(0xFF8FC2FF)
+                                      : const Color(0xFF0D6EFD),
                                 ),
                               )
                             : Image.memory(
@@ -819,10 +839,12 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                               ),
                       ),
                       const SizedBox(height: 8),
-                      const Text(
+                      Text(
                         'Klik untuk ganti bukti transfer',
                         style: TextStyle(
-                          color: Color(0xFF0D6EFD),
+                          color: AppTheme.isDark(context)
+                              ? const Color(0xFF8FC2FF)
+                              : const Color(0xFF0D6EFD),
                           fontSize: 12,
                           fontWeight: FontWeight.bold,
                         ),
@@ -834,22 +856,28 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
                       Container(
                         padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEFF6FF),
+                          color: AppTheme.isDark(context)
+                              ? const Color(0xFF123A67)
+                              : const Color(0xFFEFF6FF),
                           shape: BoxShape.circle,
                         ),
-                        child: const Icon(
+                        child: Icon(
                           Icons.camera_alt_rounded,
-                          color: Color(0xFF0D6EFD),
+                          color: AppTheme.isDark(context)
+                              ? const Color(0xFF8FC2FF)
+                              : const Color(0xFF0D6EFD),
                           size: 30,
                         ),
                       ),
                       const SizedBox(height: 10),
-                      const Text(
+                      Text(
                         'Upload dropzone',
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w700,
-                          color: Color(0xFF0D6EFD),
+                          color: AppTheme.isDark(context)
+                              ? const Color(0xFF8FC2FF)
+                              : const Color(0xFF0D6EFD),
                         ),
                       ),
                       const SizedBox(height: 4),
@@ -880,10 +908,16 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
           });
         },
         style: OutlinedButton.styleFrom(
-          backgroundColor: isCash ? const Color(0xFF0D6EFD) : Colors.white,
-          foregroundColor: isCash ? Colors.white : const Color(0xFF0A192F),
+          backgroundColor: isCash
+              ? const Color(0xFF0D6EFD)
+              : AppTheme.cardSurface(context),
+          foregroundColor: isCash
+              ? Colors.white
+              : AppTheme.titleText(context),
           side: BorderSide(
-            color: isCash ? const Color(0xFF0D6EFD) : const Color(0xFFE2E8F0),
+            color: isCash
+                ? const Color(0xFF0D6EFD)
+                : AppTheme.mutedBorder(context),
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(24),
@@ -895,7 +929,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
             Icon(
               Icons.point_of_sale_rounded,
               size: 18,
-              color: isCash ? Colors.white : AppTheme.textDark,
+              color: isCash ? Colors.white : AppTheme.iconMuted(context),
             ),
             const SizedBox(width: 8),
             Text(
@@ -905,7 +939,7 @@ class _CheckoutScreenState extends State<CheckoutScreen> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w700,
-                color: isCash ? Colors.white : AppTheme.textDark,
+                color: isCash ? Colors.white : AppTheme.titleText(context),
               ),
             ),
           ],

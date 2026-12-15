@@ -368,13 +368,13 @@ class _EventFormScreenState extends State<EventFormScreen> {
   InputDecoration _inputDecoration({String? hint}) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(color: Color(0xFF94A3B8), fontSize: 13),
+      hintStyle: TextStyle(color: AppTheme.subtleText(context), fontSize: 13),
       filled: true,
-      fillColor: const Color(0xFFF4F7FC),
+      fillColor: AppTheme.inputFill(context),
       contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: Color(0xFFE2E8F0)),
+        borderSide: BorderSide(color: AppTheme.mutedBorder(context)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
@@ -414,7 +414,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppTheme.cardSurface(context),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: AppTheme.border(context)),
         boxShadow: [
@@ -438,13 +438,18 @@ class _EventFormScreenState extends State<EventFormScreen> {
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xFFF4F8FF), Color(0xFFF8FAFC)],
+                  colors: [
+                    AppTheme.inputFill(context),
+                    AppTheme.cardSurfaceAlt(context),
+                  ],
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                 ),
-                border: Border(bottom: BorderSide(color: Color(0xFFEDF2F7))),
+                border: Border(
+                  bottom: BorderSide(color: AppTheme.mutedBorder(context)),
+                ),
               ),
               child: Row(
                 children: [
@@ -534,10 +539,12 @@ class _EventFormScreenState extends State<EventFormScreen> {
         duration: const Duration(milliseconds: 180),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? AppTheme.primaryBlue : const Color(0xFFF4F7FC),
+          color: selected ? AppTheme.primaryBlue : AppTheme.inputFill(context),
           borderRadius: BorderRadius.circular(14),
           border: Border.all(
-            color: selected ? AppTheme.primaryBlue : const Color(0xFFE2E8F0),
+            color: selected
+                ? AppTheme.primaryBlue
+                : AppTheme.mutedBorder(context),
           ),
         ),
         child: Text(
@@ -565,10 +572,12 @@ class _EventFormScreenState extends State<EventFormScreen> {
         ),
         child: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.calendar_today_outlined,
               size: 17,
-              color: AppTheme.primaryBlue,
+              color: AppTheme.isDark(context)
+                  ? const Color(0xFF8FC2FF)
+                  : AppTheme.primaryBlue,
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -604,10 +613,12 @@ class _EventFormScreenState extends State<EventFormScreen> {
         ),
         child: Row(
           children: [
-            const Icon(
+            Icon(
               Icons.access_time_rounded,
               size: 17,
-              color: AppTheme.primaryBlue,
+              color: AppTheme.isDark(context)
+                  ? const Color(0xFF8FC2FF)
+                  : AppTheme.primaryBlue,
             ),
             const SizedBox(width: 10),
             Expanded(
@@ -616,8 +627,8 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 style: TextStyle(
                   fontSize: 13,
                   color: time == null
-                      ? const Color(0xFF94A3B8)
-                      : AppTheme.textDark,
+                      ? AppTheme.subtleText(context)
+                      : AppTheme.titleText(context),
                 ),
               ),
             ),
@@ -750,7 +761,7 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 label: Text(hasImage ? 'Ganti Poster' : 'Upload Poster'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppTheme.primaryBlue,
-                  side: const BorderSide(color: Color(0xFFBFD3F2)),
+                  side: BorderSide(color: AppTheme.mutedBorder(context)),
                   padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -761,24 +772,28 @@ class _EventFormScreenState extends State<EventFormScreen> {
           ],
         ),
         const SizedBox(height: 6),
-        const Text(
+        Text(
           'Format JPG, PNG, atau WEBP. Ukuran maksimal 4 MB.',
-          style: TextStyle(fontSize: 10, color: AppTheme.textMuted),
+          style: TextStyle(fontSize: 10, color: AppTheme.subtleText(context)),
         ),
       ],
     );
   }
 
   Widget _buildPosterPlaceholder() {
-    return const Center(
+    return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.image_outlined, size: 36, color: Color(0xFF94A3B8)),
-          SizedBox(height: 6),
+          Icon(
+            Icons.image_outlined,
+            size: 36,
+            color: AppTheme.iconMuted(context),
+          ),
+          const SizedBox(height: 6),
           Text(
             'Belum ada poster',
-            style: TextStyle(fontSize: 11, color: Color(0xFF94A3B8)),
+            style: TextStyle(fontSize: 11, color: AppTheme.subtleText(context)),
           ),
         ],
       ),
@@ -807,7 +822,13 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 border: Border.all(color: AppTheme.border(context)),
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFF0F172A).withOpacity(0.08),
+                    color:
+                        (AppTheme.isDark(context)
+                                ? Colors.black
+                                : const Color(0xFF0F172A))
+                            .withOpacity(
+                              AppTheme.isDark(context) ? 0.22 : 0.08,
+                            ),
                     blurRadius: 20,
                     offset: const Offset(0, 10),
                   ),
@@ -854,9 +875,12 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 _buildSportSelector(),
               ),
               const SizedBox(height: 6),
-              const Text(
+              Text(
                 'Pilih satu atau lebih cabang olahraga. Kosongkan jika kegiatan umum.',
-                style: TextStyle(fontSize: 10, color: AppTheme.textMuted),
+                style: TextStyle(
+                  fontSize: 10,
+                  color: AppTheme.subtleText(context),
+                ),
               ),
               const SizedBox(height: 12),
               _labeled(
@@ -898,9 +922,12 @@ class _EventFormScreenState extends State<EventFormScreen> {
                 ],
               ),
               const SizedBox(height: 8),
-              const Text(
+              Text(
                 'Kosongkan jam jika belum ditentukan.',
-                style: TextStyle(fontSize: 10, color: AppTheme.textMuted),
+                style: TextStyle(
+                  fontSize: 10,
+                  color: AppTheme.subtleText(context),
+                ),
               ),
             ]),
             _section('Detail & Publikasi', Icons.article_outlined, [
