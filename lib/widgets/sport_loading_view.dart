@@ -78,33 +78,6 @@ class _SportLoadingViewState extends State<SportLoadingView>
         ),
         child: Stack(
           children: [
-            Positioned(
-              top: -110,
-              right: -70,
-              child: IgnorePointer(
-                child: _Glow(
-                  color: const Color(0xFF7DD3FC).withOpacity(0.45),
-                  size: 320,
-                ),
-              ),
-            ),
-            Positioned(
-              bottom: -130,
-              left: -90,
-              child: IgnorePointer(
-                child: _Glow(
-                  color: const Color(0xFF93C5FD).withOpacity(0.38),
-                  size: 340,
-                ),
-              ),
-            ),
-            Positioned(
-              top: 140,
-              left: -40,
-              child: IgnorePointer(
-                child: _Glow(color: Colors.white.withOpacity(0.9), size: 180),
-              ),
-            ),
             LayoutBuilder(
               builder: (context, constraints) {
                 return SingleChildScrollView(

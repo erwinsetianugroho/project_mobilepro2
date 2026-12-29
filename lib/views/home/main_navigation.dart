@@ -89,12 +89,12 @@ class _MainNavigationState extends State<MainNavigation>
     barTop: Color(0x700D3C6E),
     barMiddle: Color(0x4D0E2544),
     barBottom: Color(0x66061326),
-    glow: Color(0x6600D2FF),
+    glow: Color(0x14FFFFFF),
     inactive: Color(0xFFEDF6FF),
-    shadow: Color(0xFF061326),
-    borderTop: Color(0xE6BFE8FF),
-    borderMid: Color(0x6696D9FF),
-    borderBottom: Color(0x9900D2FF),
+    shadow: Color(0xFF0B1220),
+    borderTop: Color(0xD9D7E8F8),
+    borderMid: Color(0x59C9DCEF),
+    borderBottom: Color(0x668FA9C6),
   );
 
   int _currentIndex = 0;
@@ -304,7 +304,7 @@ class _MainNavigationState extends State<MainNavigation>
 
   Widget _buildFloatingIcon(_NavTheme theme) {
     return CustomPaint(
-      painter: _FloatingGlassShadowPainter(shadowColor: theme.accent),
+      painter: _FloatingGlassShadowPainter(shadowColor: theme.shadow),
       child: ClipOval(
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
@@ -795,7 +795,7 @@ class _FloatingGlassShadowPainter extends CustomPainter {
       ..color = const Color(0x14000000)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
     final softShadow = Paint()
-      ..color = shadowColor.withValues(alpha: 0.16)
+      ..color = shadowColor.withValues(alpha: 0.10)
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 16);
 
     canvas.save();
