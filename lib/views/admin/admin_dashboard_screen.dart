@@ -319,6 +319,7 @@ Future<bool?> _showLogoutConfirmSheet(BuildContext context) {
                         backgroundColor: AppTheme.statusDanger,
                         foregroundColor: Colors.white,
                         elevation: 0,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),

@@ -64,6 +64,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       backgroundColor: AppTheme.pageBg(context),
       body: SafeArea(
+        bottom: false,
         child: RefreshIndicator(
           onRefresh: _loadFields,
           color: AppTheme.primaryBlue,

@@ -85,7 +85,7 @@ class BookingModel {
   String get statusDisplay {
     switch (status) {
       case 'menunggu_pembayaran':
-        return 'Menunggu Pembayaran';
+        return isCash ? 'Menunggu Bayar di Kasir' : 'Menunggu Pembayaran';
       case 'menunggu_konfirmasi':
         return 'Menunggu Konfirmasi';
       case 'lunas':

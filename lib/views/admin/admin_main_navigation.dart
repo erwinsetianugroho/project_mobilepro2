@@ -65,11 +65,11 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
     barTop: Color(0x8C0A192F),
     barMiddle: Color(0x66102235),
     barBottom: Color(0x4D081420),
-    glow: Color(0x4D00D2FF),
+    glow: Color(0x14FFFFFF),
     inactive: Color(0xFFEDF6FF),
     borderTop: Color(0x80BFDBFE),
     borderMid: Color(0x3DFFFFFF),
-    borderBottom: Color(0x9900D2FF),
+    borderBottom: Color(0x668FA9C6),
   );
 
   static const double _containerHeight = 104;
@@ -254,21 +254,7 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
                                             ),
                                           ),
                                         ),
-                                        DecoratedBox(
-                                          decoration: BoxDecoration(
-                                            gradient: RadialGradient(
-                                              center: const Alignment(
-                                                -0.3,
-                                                -1.05,
-                                              ),
-                                              radius: 1.1,
-                                              colors: [
-                                                theme.glow.withOpacity(0.30),
-                                                theme.glow.withOpacity(0),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
+                                        const SizedBox.shrink(),
                                         const DecoratedBox(
                                           decoration: BoxDecoration(
                                             gradient: LinearGradient(
@@ -357,14 +343,6 @@ class _AdminMainNavigationState extends State<AdminMainNavigation>
           color: theme.borderTop.withOpacity(0.95),
           width: 1.4,
         ),
-        boxShadow: [
-          BoxShadow(
-            color: theme.accent.withOpacity(0.55),
-            blurRadius: 22,
-            spreadRadius: 2,
-            offset: const Offset(0, 8),
-          ),
-        ],
       ),
       child: Stack(
         fit: StackFit.expand,

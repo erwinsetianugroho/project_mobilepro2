@@ -41,6 +41,7 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
   bool _isExporting = false;
   List<BookingModel> _allBookings = [];
   List<FieldModel> _fields = [];
+  final Set<String> _processingIds = {};
 
   // Filter States
   FilterPeriodMode _periodMode = FilterPeriodMode.monthly;
@@ -97,8 +98,8 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
     if (mounted) setState(() {});
   }
 
-  Future<void> _loadData() async {
-    setState(() => _isLoading = true);
+  Future<void> _loadData({bool showLoading = true}) async {
+    if (showLoading) setState(() => _isLoading = true);
     try {
       final results = await Future.wait([
         _bookingService.getAllBookingsForAdmin(),
@@ -133,6 +134,160 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
           backgroundColor: AppTheme.statusDanger,
         ),
       );
+    }
+  }
+
+  Future<void> _confirmMarkAsPaid(BookingModel booking) async {
+    final isCash = booking.paymentMethod == 'kasir_tunai';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierColor: Colors.black.withOpacity(0.45),
+      builder: (ctx) {
+        final isDark = AppTheme.isDark(ctx);
+        return Dialog(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 28),
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(20, 22, 20, 16),
+            decoration: BoxDecoration(
+              color: AppTheme.cardSurface(ctx),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: AppTheme.border(ctx)),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withOpacity(isDark ? 0.35 : 0.12),
+                  blurRadius: 28,
+                  offset: const Offset(0, 14),
+                ),
+              ],
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 56,
+                  height: 56,
+                  decoration: BoxDecoration(
+                    color: AppTheme.statusSuccess.withOpacity(
+                      isDark ? 0.18 : 0.10,
+                    ),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.verified_rounded,
+                    color: AppTheme.statusSuccess,
+                    size: 28,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  'Konfirmasi Pelunasan',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w800,
+                    color: AppTheme.titleText(ctx),
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  isCash
+                      ? 'Tandai transaksi tunai ini sebagai lunas setelah uang diterima di kasir.'
+                      : 'Tandai transaksi ini sebagai lunas dan masukkan ke pemasukan.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    height: 1.45,
+                    color: AppTheme.subtleText(ctx),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: 44,
+                        child: OutlinedButton(
+                          onPressed: () => Navigator.pop(ctx, false),
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppTheme.bodyText(ctx),
+                            side: BorderSide(
+                              color: AppTheme.mutedBorder(ctx),
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: const Text(
+                            'Batal',
+                            style: TextStyle(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: SizedBox(
+                        height: 44,
+                        child: ElevatedButton(
+                          onPressed: () => Navigator.pop(ctx, true),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppTheme.statusSuccess,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          child: const Text(
+                            'Ya, Lunas',
+                            style: TextStyle(fontWeight: FontWeight.w800),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+
+    if (confirmed != true || !mounted) return;
+    await _markAsPaid(booking);
+  }
+
+  Future<void> _markAsPaid(BookingModel booking) async {
+    if (_processingIds.contains(booking.id)) return;
+    setState(() => _processingIds.add(booking.id));
+    try {
+      await _bookingService.updateBookingStatus(booking.id, 'lunas');
+      if (!mounted) return;
+      Navigator.of(context).maybePop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Pembayaran dikonfirmasi lunas. Total pemasukan diperbarui.',
+          ),
+          backgroundColor: AppTheme.statusSuccess,
+        ),
+      );
+      await _loadData(showLoading: false);
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal mengonfirmasi pelunasan: $e'),
+          backgroundColor: AppTheme.statusDanger,
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() => _processingIds.remove(booking.id));
+      }
     }
   }
 
@@ -2459,6 +2614,55 @@ class _IncomeHistoryScreenState extends State<IncomeHistoryScreen> {
                         ),
                       ),
                     ),
+                  ),
+                ),
+              ],
+
+              if (booking.status != 'lunas' &&
+                  booking.status != 'dibatalkan') ...[
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: _processingIds.contains(booking.id)
+                        ? null
+                        : () => _confirmMarkAsPaid(booking),
+                    icon: _processingIds.contains(booking.id)
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: Colors.white,
+                            ),
+                          )
+                        : const Icon(Icons.verified_rounded, size: 18),
+                    label: Text(
+                      booking.paymentMethod == 'kasir_tunai'
+                          ? 'Konfirmasi Lunas (Tunai Diterima)'
+                          : 'Konfirmasi Pembayaran Lunas',
+                      style: const TextStyle(fontWeight: FontWeight.w800),
+                    ),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppTheme.statusSuccess,
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  booking.paymentMethod == 'kasir_tunai'
+                      ? 'Gunakan tombol ini setelah uang tunai diterima. Setelah lunas, transaksi masuk ke Total Pemasukan & laporan.'
+                      : 'Setelah dikonfirmasi lunas, transaksi masuk ke Total Pemasukan & laporan.',
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: AppTheme.subtleText(context),
+                    height: 1.4,
                   ),
                 ),
               ],

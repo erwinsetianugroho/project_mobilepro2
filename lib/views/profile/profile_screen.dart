@@ -44,9 +44,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _showLogoutDialog() async {
+    final isDark = AppTheme.isDark(context);
     final confirmed = await showDialog<bool>(
       context: context,
-      barrierColor: Colors.black.withOpacity(0.45),
+      barrierColor: Colors.black.withValues(alpha: isDark ? 0.62 : 0.45),
       builder: (_) => _LogoutDialog(onSignOut: () => AuthService().signOut()),
     );
 
@@ -890,6 +891,8 @@ class _LogoutDialogState extends State<_LogoutDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = AppTheme.isDark(context);
+
     return Dialog(
       backgroundColor: Colors.transparent,
       insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
@@ -897,11 +900,13 @@ class _LogoutDialogState extends State<_LogoutDialog> {
         width: 360,
         padding: const EdgeInsets.fromLTRB(24, 28, 24, 24),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: AppTheme.cardSurface(context),
           borderRadius: BorderRadius.circular(28),
+          border: isDark ? Border.all(color: AppTheme.darkBorder) : null,
           boxShadow: [
             BoxShadow(
-              color: const Color(0xFF0A192F).withOpacity(0.18),
+              color: (isDark ? Colors.black : const Color(0xFF0A192F))
+                  .withValues(alpha: isDark ? 0.45 : 0.18),
               blurRadius: 40,
               offset: const Offset(0, 20),
             ),
@@ -915,11 +920,13 @@ class _LogoutDialogState extends State<_LogoutDialog> {
               height: 64,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                color: AppTheme.statusDanger.withOpacity(0.1),
+                color: AppTheme.statusDanger.withValues(
+                  alpha: isDark ? 0.16 : 0.1,
+                ),
               ),
-              child: const Icon(
+              child: Icon(
                 Icons.logout_rounded,
-                color: AppTheme.statusDanger,
+                color: isDark ? const Color(0xFFFF6B6B) : AppTheme.statusDanger,
                 size: 30,
               ),
             ),
@@ -954,8 +961,17 @@ class _LogoutDialogState extends State<_LogoutDialog> {
                           ? null
                           : () => Navigator.pop(context),
                       style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF64748B),
-                        side: const BorderSide(color: Color(0xFFE2E8F0)),
+                        backgroundColor: isDark
+                            ? AppTheme.cardSurfaceAlt(context)
+                            : null,
+                        foregroundColor: isDark
+                            ? AppTheme.bodyText(context)
+                            : const Color(0xFF64748B),
+                        side: BorderSide(
+                          color: isDark
+                              ? AppTheme.mutedBorder(context)
+                              : const Color(0xFFE2E8F0),
+                        ),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
@@ -980,6 +996,7 @@ class _LogoutDialogState extends State<_LogoutDialog> {
                             .withOpacity(0.65),
                         disabledForegroundColor: Colors.white,
                         elevation: 0,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(14),
                         ),
